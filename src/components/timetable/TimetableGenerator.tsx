@@ -3,7 +3,7 @@
 /* ============================================================
    المكوّن الرئيسي — مولّد استعمال الزمن (التعليم الصريح)
    ============================================================ */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Check, Printer, Redo2, Sparkles, Undo2 } from "lucide-react";
 import { TimetableProvider, useTimetable } from "./store";
@@ -18,6 +18,8 @@ import { cx } from "./utils";
 
 const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Almarai:wght@400;700;800&family=El+Messiri:wght@400;500;600;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap";
+
+const subscribeNoop = () => () => {};
 
 export default function TimetableGenerator() {
   return (
@@ -35,12 +37,10 @@ function Shell() {
   const [toast, setToast] = useState<{ msg: string; kind: "ok" | "err" } | null>(
     null
   );
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  // Client-only flag without a state-setting effect (avoids cascading renders).
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
-    setMounted(true);
     const id = "tt-gfonts";
     if (document.getElementById(id)) return;
     const link = document.createElement("link");

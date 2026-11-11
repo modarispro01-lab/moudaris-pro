@@ -1,3 +1,15 @@
+// ============================================================================
+// Moudaris Pro — Prisma schema template
+// ----------------------------------------------------------------------------
+// This template is the single source of truth for both databases:
+//   - prisma/schema.prisma        → PostgreSQL (production / Vercel)
+//   - prisma/schema.local.prisma  → SQLite (local development & preview)
+//
+// Run `npm run db:sync` after editing this file. Never edit the generated
+// schemas directly. Both generated schemas contain the same models and
+// relations, which keeps the local preview and production behaviour aligned.
+// ============================================================================
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,30 +19,39 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// جدول المستويات الدراسية
+// ---------------------------------------------------------------------------
+// Existing Moudaris Pro content models (preserved)
+// ---------------------------------------------------------------------------
+
 model Level {
-  id        Int        @id @default(autoincrement())
-  name      String     @unique
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
   resources Resource[]
-  createdAt DateTime   @default(now())
+  createdAt DateTime @default(now())
+
+  lessons Lesson[]
+  units   CurriculumUnit[]
+  plans   DailyPlan[]
 }
 
-// جدول المواد الدراسية
 model Subject {
-  id        Int        @id @default(autoincrement())
-  name      String     @unique
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
   resources Resource[]
-  createdAt DateTime   @default(now())
+  createdAt DateTime @default(now())
+
+  lessons Lesson[]
+  units   CurriculumUnit[]
+  plans   DailyPlan[]
 }
 
-// جدول الموارد التعليمية
 model Resource {
   id          String   @id @default(cuid())
   title       String
   slug        String   @unique
   description String
   fileType    String
-  fileUrl     String?  // لتخزين رابط الملف المرفوع
+  fileUrl     String?
   isPremium   Boolean  @default(false)
   price       Float    @default(0)
   downloads   Int      @default(0)
@@ -41,9 +62,10 @@ model Resource {
   subject     Subject  @relation(fields: [subjectId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([levelId, subjectId])
 }
 
-// جدول المقالات/المستجدات
 model Article {
   id          String   @id @default(cuid())
   title       String
@@ -53,4 +75,288 @@ model Article {
   publishedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Academic organisation
+// ---------------------------------------------------------------------------
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  label     String   @unique
+  startsOn  DateTime?
+  endsOn    DateTime?
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Region {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  code         String?
+  directorates Directorate[]
+  createdAt    DateTime      @default(now())
+}
+
+model Directorate {
+  id        String   @id @default(cuid())
+  name      String
+  regionId  String
+  region    Region   @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  schools   School[]
+  createdAt DateTime @default(now())
+
+  @@unique([regionId, name])
+  @@index([regionId])
+}
+
+model School {
+  id            String       @id @default(cuid())
+  name          String
+  code          String?
+  directorateId String?
+  directorate   Directorate? @relation(fields: [directorateId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+
+  @@unique([directorateId, name])
+  @@index([directorateId])
+}
+
+// Anonymous, cookie-scoped teacher profile. No teacher account is required.
+model TeacherProfile {
+  id              String      @id @default(cuid())
+  deviceId        String      @unique
+  fullName        String?
+  schoolName      String?
+  regionName      String?
+  directorateName String?
+  academicYear    String?
+  defaultTemplate String      @default("formal")
+  defaultDuration Int         @default(60)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  plans DailyPlan[]
+}
+
+// ---------------------------------------------------------------------------
+// Educational sources and curriculum
+// ---------------------------------------------------------------------------
+
+model LessonSource {
+  id                 String   @id @default(cuid())
+  title              String
+  url                String?
+  fileId             String?
+  publisher          String?
+  provenance         String   @default("UNKNOWN")
+  verificationStatus String   @default("UNVERIFIED")
+  licenseNote        String?
+  retrievedAt        DateTime?
+  verifiedAt         DateTime?
+  checksum           String?
+  notes              String?
+  createdAt          DateTime @default(now())
+
+  units        CurriculumUnit[]
+  lessons      Lesson[]
+  importBatches ImportBatch[]
+
+  @@index([verificationStatus])
+  @@index([provenance])
+}
+
+model CurriculumUnit {
+  id                 String       @id @default(cuid())
+  levelId            Int
+  subjectId          Int
+  title              String
+  periodNumber       Int          @default(0)
+  weekStart          Int?
+  weekEnd            Int?
+  pathway            String       @default("")
+  order              Int          @default(0)
+  sourceId           String?
+  verificationStatus String       @default("UNVERIFIED")
+  createdAt          DateTime     @default(now())
+
+  level   Level         @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  subject Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  source  LessonSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  lessons Lesson[]
+
+  @@unique([levelId, subjectId, periodNumber, title, pathway])
+  @@index([levelId, subjectId])
+  @@index([sourceId])
+}
+
+model Lesson {
+  id                 String   @id @default(cuid())
+  levelId            Int
+  subjectId          Int
+  unitId             String?
+  pathway            String   @default("المسار الواحد")
+  lessonNumber       Int
+  title              String
+  objective          String?
+  competency         String?
+  prerequisites      String?
+  materials          String?
+  durationMinutes    Int      @default(60)
+  pageRef            String?
+  sourceId           String?
+  verificationStatus String   @default("UNVERIFIED")
+  origin             String   @default("IMPORTED")
+  contentVersion     Int      @default(1)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  level   Level         @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  subject Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  unit    CurriculumUnit? @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  source  LessonSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  phases  LessonPhase[]
+  plans   DailyPlan[]
+
+  @@unique([levelId, subjectId, pathway, lessonNumber])
+  @@index([levelId, subjectId])
+  @@index([verificationStatus])
+  @@index([title])
+  @@index([sourceId])
+}
+
+model LessonPhase {
+  id              String  @id @default(cuid())
+  lessonId        String
+  phase           String
+  titleAr         String
+  teacherActivity String
+  learnerActivity String
+  durationMinutes Int     @default(10)
+  order           Int
+  origin          String  @default("DERIVED")
+  notes           String?
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, order])
+  @@index([lessonId])
+}
+
+// ---------------------------------------------------------------------------
+// Daily plans
+// ---------------------------------------------------------------------------
+
+model DailyPlan {
+  id                 String   @id @default(cuid())
+  deviceId           String
+  teacherProfileId   String?
+  academicYear       String
+  regionName         String?
+  directorateName    String?
+  schoolName         String?
+  teacherName        String?
+  levelId            Int
+  subjectId          Int
+  lessonId           String?
+  pathway            String?
+  weekNumber         Int?
+  sessionNumber      Int?
+  lessonNumber       Int?
+  planDate           DateTime
+  durationMinutes    Int      @default(60)
+  title              String
+  objective          String?
+  competency         String?
+  prerequisites      String?
+  materials          String?
+  assessment         String?
+  remediation        String?
+  notes              String?
+  template           String   @default("formal")
+  status             String   @default("DRAFT")
+  sourceSnapshot     String?
+  contentOrigin      String   @default("SOURCE")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  teacherProfile TeacherProfile? @relation(fields: [teacherProfileId], references: [id], onDelete: SetNull)
+  level          Level           @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  lesson         Lesson?         @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  phases         DailyPlanPhase[]
+  revisions      PlanRevision[]
+
+  @@index([deviceId, planDate])
+  @@index([levelId, subjectId])
+  @@index([status])
+  @@index([lessonId])
+}
+
+model DailyPlanPhase {
+  id              String  @id @default(cuid())
+  planId          String
+  phase           String
+  titleAr         String
+  teacherActivity String
+  learnerActivity String
+  durationMinutes Int     @default(10)
+  order           Int
+  source          String  @default("SOURCE")
+  isModified      Boolean @default(false)
+  notes           String?
+
+  plan DailyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, order])
+  @@index([planId])
+}
+
+model PlanRevision {
+  id         String   @id @default(cuid())
+  planId     String
+  version    Int
+  snapshot   String
+  changeNote String?
+  createdAt  DateTime @default(now())
+
+  plan DailyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, version])
+  @@index([planId])
+}
+
+// ---------------------------------------------------------------------------
+// Import and audit trail
+// ---------------------------------------------------------------------------
+
+model ImportBatch {
+  id          String    @id @default(cuid())
+  sourceId    String?
+  status      String    @default("COMPLETED")
+  total       Int       @default(0)
+  imported    Int       @default(0)
+  skipped     Int       @default(0)
+  errors      String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  source LessonSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([sourceId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String   @default("admin")
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
 }

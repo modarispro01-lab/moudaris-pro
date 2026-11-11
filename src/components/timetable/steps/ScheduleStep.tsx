@@ -4,7 +4,7 @@
    الخطوة 3 — برمجة الأيام يومًا بيوم
    يختار الأستاذ اليوم ← يضيف حصصه وتوقيتاتها ومواده ← اليوم التالي
    ============================================================ */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,17 +36,15 @@ export default function ScheduleStep() {
   const { state, dispatch } = useTimetable();
   const confirm = useConfirm();
 
-  // نبدأ من أول يوم غير مكتمل — يوجّه الأستاذ لما يجب أن ينجزه
-  const [activeDay, setActiveDay] = useState<DayId>(
+  // نبدأ من أول يوم غير مكتمل — يوجّه الأستاذ لما يجب أن ينجزه.
+  // اليوم الفعلي مشتق من الأيام المتاحة، فلا حاجة إلى setState داخل effect
+  // عند حذف اليوم المحدد.
+  const [selectedDay, setSelectedDay] = useState<DayId>(
     () => nextIncompleteDay(state) ?? state.days[0] ?? "mon"
   );
-
-  // إذا حُذف اليوم النشط، ننتقل لغيره
-  useEffect(() => {
-    if (!state.days.includes(activeDay)) {
-      setActiveDay(nextIncompleteDay(state) ?? state.days[0] ?? "mon");
-    }
-  }, [state.days, activeDay]);
+  const activeDay = state.days.includes(selectedDay)
+    ? selectedDay
+    : nextIncompleteDay(state) ?? state.days[0] ?? "mon";
 
   const idx = state.days.indexOf(activeDay);
   const activeDef = DAYS.find((d) => d.id === activeDay);
@@ -56,7 +54,7 @@ export default function ScheduleStep() {
 
   const goDay = (dir: -1 | 1) => {
     const next = state.days[idx + dir];
-    if (next) setActiveDay(next);
+    if (next) setSelectedDay(next);
   };
 
   const clearDay = async () => {
@@ -144,7 +142,7 @@ export default function ScheduleStep() {
               <button
                 key={d}
                 type="button"
-                onClick={() => setActiveDay(d)}
+                onClick={() => setSelectedDay(d)}
                 className={cx("edt-chip shrink-0", active && "is-on")}
               >
                 {complete ? (

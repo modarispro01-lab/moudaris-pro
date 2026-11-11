@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { Download, Search, Filter } from 'lucide-react';
+import type { Prisma } from '@prisma/client';
 import type { Metadata } from "next";
 
 // ===== Meta Tags للـ SEO =====
@@ -32,7 +33,7 @@ export default async function ResourcesPage({
   const searchQuery = params.search || '';
 
   // 2. بناء شرط البحث ديناميكياً
-  const whereCondition: any = {};
+  const whereCondition: Prisma.ResourceWhereInput = {};
   
   if (levelId) whereCondition.levelId = levelId;
   if (subjectId) whereCondition.subjectId = subjectId;

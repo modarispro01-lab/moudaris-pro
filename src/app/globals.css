@@ -31,8 +31,9 @@ body {
 }
 
 @media print {
-  /* إخفاء كل عناصر الصفحة إلا وثيقة الطباعة */
-  body > *:not(.tt-print-portal) {
+  /* إخفاء الصفحة الأم عند طباعة مولّد استعمال الزمن فقط.
+     لا نطبّق ذلك على مذكرة التعليم الصريح لأنها تعيش داخل جذر التطبيق. */
+  body:has(.tt-print-portal) > *:not(.tt-print-portal) {
     display: none !important;
   }
   .tt-print-portal {
@@ -442,5 +443,87 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+/* ============================================================
+   المذكرة اليومية — مستند الطباعة A4
+   ============================================================ */
+.print-sheet {
+  min-height: 297mm;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .planner-print-page,
+  .planner-print-page * {
+    visibility: visible;
+  }
+
+  .planner-print-page {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .print-sheet tr,
+  .print-sheet .break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  .print-sheet thead {
+    display: table-header-group;
+  }
+
+  .compact-phases-continued {
+    break-before: page;
+  }
+
+  .print-break-before {
+    break-before: page;
+  }
+
+  /* Keep the footer on the physical page bottom and reserve room for it. */
+  .print-sheet > div {
+    padding-bottom: 12mm;
+  }
+
+  .print-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0 !important;
+    padding-top: 2mm;
+    background: #ffffff;
   }
 }

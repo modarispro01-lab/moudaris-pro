@@ -13,6 +13,7 @@ import React, {
   useMemo,
   useReducer,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import type {
   DayId,
@@ -33,6 +34,7 @@ import {
 } from "./defaults";
 
 const STORAGE_KEY = "mp_timetable_generator_v1";
+const subscribeNoop = () => () => {};
 const PROFILE_KEY = "mp_teacher_profile_v1";
 const MAX_HISTORY = 60;
 
@@ -438,13 +440,12 @@ export function TimetableProvider({ children }: { children: React.ReactNode }) {
     future: [],
   }));
   const hydratedRef = useRef(false);
-  const [hydrated, setHydrated] = React.useState(false);
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const saveTimer = useRef<number | null>(null);
 
   useEffect(() => {
     dispatch({ type: "LOAD", state: loadInitial() });
     hydratedRef.current = true;
-    setHydrated(true);
   }, []);
 
   // حفظ تلقائي (مُخمَّد)

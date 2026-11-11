@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Moudaris Pro
 
-## Getting Started
+منصة أدوات الأستاذ(ة) — Next.js 16 / React 19 / Tailwind 4 / Prisma 5.
 
-First, run the development server:
+النسخة الحالية تتضمن أداة **المذكرة اليومية** القائمة على التعليم الصريح، مع قاعدة بيانات، ومكتبة مذكرات، وتسلسل حصص، وتصدير PDF، وطباعة، ولوحة إدارة محمية.
+
+## التشغيل المحلي
 
 ```bash
+npm install
+npm run db:sync
+npm run db:generate:local
+npm run db:push:local
+npm run db:seed:local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- المخطط: <http://localhost:3000/tools/daily-lesson-plan>
+- الإدارة: <http://localhost:3000/admin/login>
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+يتطلب التشغيل المحلي ملف `.env.local` بقاعدة SQLite محلية وبصمة كلمة مرور الإدارة. لا تلتزم هذا الملف أو ملف بيانات الدخول إلى Git.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## الأوامر
 
-## Learn More
+```bash
+npm test              # 36 وحدة + 9 تكامل + 8 PDF
+npx tsc --noEmit
+npm run lint
+npm run qa:data
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+## التوثيق
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [تدقيق المشروع](docs/PROJECT_AUDIT.md)
+- [المعمارية](docs/ARCHITECTURE.md)
+- [مخطط قاعدة البيانات](docs/DATABASE_SCHEMA.md)
+- [المصادر التعليمية](docs/EDUCATIONAL_SOURCES.md)
+- [دليل استيراد البيانات](docs/DATA_IMPORT_GUIDE.md)
+- [تقرير الاختبارات](docs/TEST_REPORT.md)
+- [دليل المستخدم](docs/USER_GUIDE_AR.md)
+- [خطة النشر](docs/DEPLOYMENT_PLAN.md)
+- [سجل التطوير](docs/DEVELOPMENT_PROGRESS.md)
+- [التقرير النهائي](docs/FINAL_PROJECT_REPORT.md)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ملاحظة
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+هذه نسخة معاينة محلية. المحتوى الموروث موسوم `LEGACY_UNVERIFIED` وليس منهجاً رسمياً معتمداً. لم يُنشر أي تغيير على الموقع الحي أو قاعدة الإنتاج.

@@ -1,0 +1,291 @@
+{
+  "generatedAt": "2026-10-24",
+  "folderUrl": "https://drive.google.com/drive/folders/10ZTzecgLp6TJ5l1TR8CpSEXT77pxrHWJ",
+  "sources": [
+    {
+      "key": "legacy-moudhira",
+      "title": "المذكرة اليومية الاحترافية — الدعم المكثف (النسخة الموروثة v5.0)",
+      "localFile": "public/apps/moudhira.html",
+      "fileType": "HTML",
+      "publisher": "Modaris Pro (legacy)",
+      "provenance": "LEGACY",
+      "verificationStatus": "LEGACY_UNVERIFIED",
+      "checksum": "ed80e6785138f76c4a79fe5586d0df9186b9be5b0c468e0f59a5ea8e0185e44d",
+      "retrievedAt": "2026-10-24",
+      "notes": "قاعدة بيانات المنهاج الموروثة داخل التطبيق القديم. تُستورد كبيانات موروثة غير مصدقة، وليست وثيقة رسمية."
+    },
+    {
+      "key": "drive-folder-guideprof",
+      "title": "نموذج 2 (صفحة دليل الأستاذ GuideProf)",
+      "url": "https://drive.google.com/drive/folders/10ZTzecgLp6TJ5l1TR8CpSEXT77pxrHWJ",
+      "fileType": "Folder",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "retrievedAt": "2026-10-24",
+      "notes": "مجلد عام يحتوي 12 ملفاً (6 مستويات × docx/pdf) لتوزيعات النشاط العلمي والرياضيات. تم التحقق من قائمة الملفات ومن إمكانية الوصول؛ لم تُنسخ محتوياتها إلى قاعدة البيانات."
+    },
+    {
+      "key": "drive-fr-distribution",
+      "title": "توازيع مرحلية فرنسية.pdf",
+      "url": "https://drive.google.com/file/d/1yM_cXCgXpseJ9PymjaAx_Ja9tPWYCR0a/view",
+      "localFile": "data/sources/fr-distribution.pdf",
+      "fileType": "PDF",
+      "publisher": "مصدر خارجي (وثيقة توزيع مرحلي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "5d8e0c408dd6828e89e607dac78ec3157aff6d7037f3a9e82e795f186c801f91",
+      "pageCount": 20,
+      "levels": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "periods": [
+        {
+          "page": 1,
+          "level": 4,
+          "period": 1,
+          "title": "L’école"
+        },
+        {
+          "page": 2,
+          "level": 4,
+          "period": 2,
+          "title": "La maison et la famille"
+        },
+        {
+          "page": 3,
+          "level": 4,
+          "period": 3,
+          "title": "Mes activités"
+        },
+        {
+          "page": 4,
+          "level": 4,
+          "period": 4,
+          "title": "Mes souvenirs"
+        },
+        {
+          "page": 5,
+          "level": 4,
+          "period": 5,
+          "title": "Mes projets"
+        },
+        {
+          "page": 6,
+          "level": 5,
+          "period": 1,
+          "title": "Mon quartier"
+        },
+        {
+          "page": 7,
+          "level": 5,
+          "period": 2,
+          "title": "Mes goûts et mes émotions"
+        },
+        {
+          "page": 8,
+          "level": 5,
+          "period": 3,
+          "title": "Les métiers et les voyages"
+        },
+        {
+          "page": 9,
+          "level": 5,
+          "period": 4,
+          "title": "Technologie et environnement"
+        },
+        {
+          "page": 10,
+          "level": 5,
+          "period": 5,
+          "title": "Le patrimoine marocain"
+        },
+        {
+          "page": 11,
+          "level": 1,
+          "period": 1,
+          "title": "Je me présente"
+        },
+        {
+          "page": 12,
+          "level": 1,
+          "period": 2,
+          "title": "Ma classe"
+        },
+        {
+          "page": 13,
+          "level": 1,
+          "period": 3,
+          "title": "Ma famille et ma maison"
+        },
+        {
+          "page": 14,
+          "level": 1,
+          "period": 4,
+          "title": "Ma journée et mes activités"
+        },
+        {
+          "page": 15,
+          "level": 1,
+          "period": 5,
+          "title": "Mon corps et ma santé"
+        },
+        {
+          "page": 16,
+          "level": 3,
+          "period": 1,
+          "title": "Je parle de moi"
+        },
+        {
+          "page": 17,
+          "level": 3,
+          "period": 2,
+          "title": "Mon école"
+        },
+        {
+          "page": 18,
+          "level": 3,
+          "period": 3,
+          "title": "Ma famille et ma maison"
+        },
+        {
+          "page": 19,
+          "level": 3,
+          "period": 4,
+          "title": "Ma journée"
+        },
+        {
+          "page": 20,
+          "level": 3,
+          "period": 5,
+          "title": "En forme"
+        }
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "وثيقة توزيع مرحلي للفرنسية والرياضيات والنشاط العلمي. استُخرجت عناوين الفترات فقط؛ لم يُنسخ النص الكامل."
+    },
+    {
+      "key": "drive-ar-distribution",
+      "title": "توازيع مرحلية عربية.pdf",
+      "url": "https://drive.google.com/file/d/16kYubYSIMVMXIU0myGybfEuuN3AoS_6F/view?usp=sharing",
+      "localFile": "data/sources/ar-distribution.pdf",
+      "fileType": "PDF",
+      "publisher": "مصدر خارجي (وثيقة توزيع مرحلي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "484336c216765eb2c29379575b354f3c504aef6b8ef457a794d0e05a07adb4f8",
+      "pageCount": 35,
+      "levels": [
+        1,
+        3
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي لجميع المواد. تعذّر استخراج النص الآلي بسبب ترميز الخطوط، لذلك لم تُستورد تفاصيل الدروس. تم التحقق البصري من الصفحة 1 (المستوى الأول، الفترة 1: من نحن) والصفحة 7 (المستوى الثالث) فقط. بنية الوثيقة (35 صفحة) تشير إلى تغطية أوسع، لكن لم يتم التحقق من كل المستويات."
+    },
+    {
+      "key": "drive-math-l1",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 1",
+      "url": "https://drive.google.com/file/d/1Za5mpHCdpGWub80yiJ5Jncj44FUaG-QC/view",
+      "localFile": "data/sources/math-l1.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "5c0382b8d7abaf7f9b5773ebc91a2cf656314a070a198e71006beae07b06523f",
+      "pageCount": 5,
+      "levels": [
+        1
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    },
+    {
+      "key": "drive-math-l2",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 2",
+      "url": "https://drive.google.com/file/d/1VdfUqd78wDNg0yFRljEiO5aZpb1afxDJ/view",
+      "localFile": "data/sources/math-l2.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "2affb2944a3405b7c0fc156b56a2b6dc89ac21117050c109dbf5b200f09372fa",
+      "pageCount": 5,
+      "levels": [
+        2
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    },
+    {
+      "key": "drive-math-l3",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 3",
+      "url": "https://drive.google.com/file/d/1uzHDKOTHmIfNuE-z8tx7l4eohvP018gO/view",
+      "localFile": "data/sources/math-l3.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "0be80de36046cc05786ca33234a1211d40c9b56bb7f2c2d07668ef5fb95bb64f",
+      "pageCount": 5,
+      "levels": [
+        3
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    },
+    {
+      "key": "drive-math-l4",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 4",
+      "url": "https://drive.google.com/file/d/1WMIpMt8yMi3JYnn3WNQ2wMlJ6E7uWfml/view",
+      "localFile": "data/sources/math-l4.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "f678450435d7b5ce2c4fe7217816b4ea7b28972b6874be748c22ab67ab7530bd",
+      "pageCount": 5,
+      "levels": [
+        4
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    },
+    {
+      "key": "drive-math-l5",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 5",
+      "url": "https://drive.google.com/file/d/1_shzYihdcRuXqc1GKtZQCiYVTuLUQHN5/view",
+      "localFile": "data/sources/math-l5.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "b1eedfd99ab64f76cb0ca2ceb79c4e65a4ef919259a10ae4c7cb05798c985613",
+      "pageCount": 5,
+      "levels": [
+        5
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    },
+    {
+      "key": "drive-math-l6",
+      "title": "توزيع مرحلي النشاط العلمي والرياضيات — المستوى 6",
+      "url": "https://drive.google.com/file/d/1wlnA0W_gzypEEGD6gGSBaW64qrvStWTR/view",
+      "localFile": "data/sources/math-l6.pdf",
+      "fileType": "PDF",
+      "publisher": "أ. خالد شنيور (مصدر خارجي)",
+      "provenance": "TEACHER_AUTHORED",
+      "verificationStatus": "PARTIALLY_VERIFIED",
+      "checksum": "6b0021285ae8a267ffa91b469adf83d0b3cc4bbb70035b380c5acaf4df69ceea",
+      "pageCount": 5,
+      "levels": [
+        6
+      ],
+      "retrievedAt": "2026-10-24",
+      "notes": "توزيع مرحلي من 5 صفحات (5 فترات). تعذّر استخراج النص العربي آلياً بسبب ترميز الخطوط؛ لم تُستورد تفاصيل الدروس."
+    }
+  ]
+}
