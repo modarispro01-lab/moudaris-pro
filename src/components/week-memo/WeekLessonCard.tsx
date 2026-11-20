@@ -6,7 +6,7 @@
    ============================================================ */
 
 import type { LessonDoc, MindMapBranch, MindMapDoc } from "@/components/workspace/types";
-import { defaultBranches } from "@/lib/mind-map";
+import { defaultBranches, withStageBranches } from "@/lib/mind-map";
 
 export interface WeekLessonCardProps {
   lesson: LessonDoc;
@@ -52,7 +52,10 @@ export default function WeekLessonCard({
   onMindMapChange,
 }: WeekLessonCardProps) {
   /* الفروع: المحفوظة إن وُجدت، وإلا مشتقة من حقول الحصة */
-  const branches = mindMap?.branches?.length ? mindMap.branches : defaultBranches(lesson);
+  /* الخريطة المحفوظة تبقى كما هي، ونضيف لها فروع المراحل إن كانت قديمة */
+  const branches = mindMap?.branches?.length
+    ? withStageBranches(mindMap.branches, lesson)
+    : defaultBranches(lesson);
 
   return (
     <article className="wm-card">

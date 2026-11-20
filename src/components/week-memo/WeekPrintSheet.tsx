@@ -1,5 +1,5 @@
 import type { CalendarOverrides, SkipReason, WeekDoc, TeacherProfile, MindMapBranch, MindMapDoc } from "@/components/workspace/types";
-import { mindMapKey } from "@/lib/mind-map";
+import { mindMapKey, withStageBranches } from "@/lib/mind-map";
 import type { TemplateConfig } from "@/components/daily-memo/types";
 import MemoSheet from "@/components/daily-memo/MemoSheet";
 import { nextHolidaysAfter } from "@/lib/moroccan-calendar";
@@ -68,7 +68,8 @@ export default function WeekPrintSheet({ weeks, profile, stageIndex, subjectName
     for (const lesson of day.lessons) {
       const doc = mindMaps[mindMapKey(day.date, lesson)];
       if (!doc) continue;
-      const filled = doc.branches.filter((b) => b.text.trim());
+      /* حتى الخريطة القديمة المحفوظة تُطبع بفروع المراحل الخمسة المضافة */
+      const filled = withStageBranches(doc.branches, lesson).filter((b) => b.text.trim());
       if (filled.length === 0) continue;
       mindMapPages.push({
         key: "mm-" + day.date + "-" + lesson.id,
