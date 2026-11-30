@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: {
-    /* تعطيل ملف القفل .next/lock — Next 16 ينشئه افتراضيًا،
-       وVercel يفشل أثناء رفع المخرجات: ENOENT lstat .next/lock */
-    lockDistDir: false,
+  // PDFKit reads the Amiri files at runtime through a dynamic path. File
+  // tracing cannot see that read, so include the font directory explicitly
+  // in the serverless bundle for the PDF route.
+  outputFileTracingIncludes: {
+    '/api/plans/[id]/pdf': ['./src/assets/fonts/**/*'],
   },
 };
 

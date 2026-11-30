@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { FileText, Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpen, BookOpenCheck } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { FileText, Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpen } from 'lucide-react';
 import type { Metadata } from "next";
 
 // ===== Meta Tags للـ SEO =====
@@ -19,18 +18,7 @@ export const metadata: Metadata = {
 };
 
 // ===== قائمة الأدوات =====
-/* نوع بطاقة الأداة: isPrivate كتخلي البطاقة تعرض شارة «خاص» */
-type ToolCard = {
-  id: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  color: string;
-  status: string;
-  isPrivate?: boolean;
-};
-
-const tools: ToolCard[] = [
+const tools = [
   {
     id: 'daily-lesson-plan',
     title: 'مولد المذكرة اليومية',
@@ -45,15 +33,6 @@ const tools: ToolCard[] = [
     description: 'مذكرة يومية كاملة وفق مراحل التعليم الصريح، انطلاقاً من التوازيع المرحلية الرسمية للرياضيات.',
     icon: BookOpen,
     color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'daily-memo-explicit',
-    isPrivate: true,
-    title: 'المذكرة اليومية الاحترافية',
-    description: 'مذكرة يومية للتعليم الصريح في الرياضيات والنشاط العلمي: موضوع الدرس من التوزيع الرسمي، تعديل مباشر، وطباعة A4.',
-    icon: BookOpenCheck,
-    color: 'bg-accent',
     status: 'متاح الآن',
   },
   {
@@ -74,18 +53,8 @@ const tools: ToolCard[] = [
   },
   {
     id: 'timetable-generator',
-    isPrivate: true,
     title: 'مولّد استعمال الزمن — التعليم الصريح',
     description: 'ابرمج كل يوم على حدة: توقيت حرّ لكل حصة ومواد مستقلة، مع طباعة A4.',
-    icon: CalendarClock,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'week-memo',
-    isPrivate: true,
-    title: 'مذكرة الأسبوع الكاملة',
-    description: 'مذكرة أسبوعية كاملة مولّدة من استعمال الزمن: كل الأيام في شاشة واحدة قابلة للتعديل، مع طباعة A4 رسمية.',
     icon: CalendarClock,
     color: 'bg-primary',
     status: 'متاح الآن',
@@ -171,7 +140,7 @@ export default function ToolsPage() {
       {/* ===== الهيدر ===== */}
       <section className="bg-primary py-12">
         <div className="mx-auto max-w-7xl px-4 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-on-primary mb-3">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-3">
             أدوات الأستاذ الرقمية
           </h1>
           <p className="text-white/80 text-base">
@@ -220,13 +189,7 @@ export default function ToolsPage() {
                 <Link href={`/tools/${tool.id}`} className="absolute inset-0 z-10" />
               ) : null}
               
-              {tool.isPrivate && (
-                <span className="absolute top-4 left-4 text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700">
-                  🔒 خاص
-                </span>
-              )}
-
-              <div className={`w-12 h-12 rounded-xl ${tool.color} text-on-primary flex items-center justify-center mb-4`}>
+              <div className={`w-12 h-12 rounded-xl ${tool.color} text-white flex items-center justify-center mb-4`}>
                 <tool.icon className="w-6 h-6" />
               </div>
               
@@ -244,7 +207,7 @@ export default function ToolsPage() {
               <p className="text-sm text-muted mb-4">{tool.description}</p>
               
               {tool.status === 'متاح الآن' && (
-                <div className="flex items-center gap-1 text-sm font-bold text-primary-text group-hover:gap-2 transition-all">
+                <div className="flex items-center gap-1 text-sm font-bold text-primary group-hover:gap-2 transition-all">
                   استخدم الأداة <ArrowRight className="w-4 h-4 rotate-180" />
                 </div>
               )}

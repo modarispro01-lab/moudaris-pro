@@ -3,14 +3,13 @@
 /* ============================================================
    المكوّن الرئيسي — مولّد استعمال الزمن (التعليم الصريح)
    ============================================================ */
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, CalendarClock, Check, Printer, Redo2, Sparkles, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Printer, Redo2, Sparkles, Undo2 } from "lucide-react";
 import { TimetableProvider, useTimetable } from "./store";
 import { ConfirmProvider } from "./ConfirmDialog";
 import Stepper, { STEPS } from "./Stepper";
-import PrintSheet from "./PrintSheet";
+import TimetablePreview from "./TimetablePreview";
 import InfoStep from "./steps/InfoStep";
 import TimingStep from "./steps/TimingStep";
 import ScheduleStep from "./steps/ScheduleStep";
@@ -19,6 +18,8 @@ import { cx } from "./utils";
 
 const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Almarai:wght@400;700;800&family=El+Messiri:wght@400;500;600;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap";
+
+const subscribeNoop = () => () => {};
 
 export default function TimetableGenerator() {
   return (
@@ -36,12 +37,10 @@ function Shell() {
   const [toast, setToast] = useState<{ msg: string; kind: "ok" | "err" } | null>(
     null
   );
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  // Client-only flag without a state-setting effect (avoids cascading renders).
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
-    setMounted(true);
     const id = "tt-gfonts";
     if (document.getElementById(id)) return;
     const link = document.createElement("link");
@@ -49,25 +48,6 @@ function Shell() {
     link.rel = "stylesheet";
     link.href = FONT_HREF;
     document.head.appendChild(link);
-  }, []);
-
-  /* إخفاء عنوان الصفحة من رؤوس الطباعة التي يضيفها المتصفّح */
-  useEffect(() => {
-    let previous = document.title;
-    const before = () => {
-      previous = document.title;
-      document.title = " ";
-    };
-    const after = () => {
-      document.title = previous;
-    };
-    window.addEventListener("beforeprint", before);
-    window.addEventListener("afterprint", after);
-    return () => {
-      window.removeEventListener("beforeprint", before);
-      window.removeEventListener("afterprint", after);
-      document.title = previous;
-    };
   }, []);
 
   const notify = (msg: string, kind: "ok" | "err" = "ok") => {
@@ -172,18 +152,13 @@ function Shell() {
               <Check className="h-4 w-4" /> كل شيء جاهز — عُد للتعديل متى شئت، فالمشروع
               يُحفظ تلقائيًا في متصفّحك.
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => go(3)}
-                className="edt-btn edt-btn-sm edt-btn-outline"
-              >
-                تعديل التوزيع
-              </button>
-              <Link href="/tools/week-memo" className="edt-btn edt-btn-sm edt-btn-primary">
-                <CalendarClock className="h-4 w-4" /> أنشئ مذكرة الأسبوع
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={() => go(3)}
+              className="edt-btn edt-btn-sm edt-btn-outline"
+            >
+              تعديل التوزيع
+            </button>
           </div>
         )}
       </div>
@@ -204,9 +179,9 @@ function Shell() {
       {/* ===== نسخة الطباعة ===== */}
       {mounted &&
         createPortal(
-          <div className="tt-print-portal" data-orientation={state.orientation}>
-            <style>{`@page { size: A4 ${state.orientation}; margin: 0; }`}</style>
-            <PrintSheet state={state} />
+          <div className="tt-print-portal">
+            <style>{`@page { size: A4 ${state.orientation}; margin: 10mm; }`}</style>
+            <TimetablePreview state={state} />
           </div>,
           document.body
         )}

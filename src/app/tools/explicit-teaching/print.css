@@ -12,7 +12,7 @@
 
   html,
   body {
-    background: var(--surface, #fff) !important;
+    background: var(--color-surface, #fff) !important;
   }
 
   body {

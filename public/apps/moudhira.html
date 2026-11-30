@@ -177,6 +177,11 @@ table.stages th,table.stages td{font-size:7.5px;padding:2px}
 <div class="num" id="frCount">0</div>
 <div class="lbl">حصة متاحة</div>
 </div>
+<div class="stat-card" onclick="filterBySubject('الحياة المدرسية')">
+<div class="lbl">🏫 الحياة المدرسية</div>
+<div class="num" id="lifeCount">0</div>
+<div class="lbl">حصة متاحة</div>
+</div>
 </div>
 <div class="tabs">
 <div class="tab active" onclick="switchTab('main',this)">⚙️ الإعدادات</div>
@@ -289,6 +294,7 @@ table.stages th,table.stages td{font-size:7.5px;padding:2px}
 <div>🔢 <b>الرياضيات:</b> <span id="mathStatus"></span></div>
 <div>📖 <b>العربية:</b> <span id="arStatus"></span></div>
 <div>🇫🇷 <b>الفرنسية:</b> <span id="frStatus"></span></div>
+<div>🏫 <b>الحياة المدرسية:</b> <span id="lifeStatus"></span></div>
 </div>
 </div>
 <div class="toolbar" style="margin-top:12px">
@@ -317,6 +323,7 @@ table.stages th,table.stages td{font-size:7.5px;padding:2px}
 <li>اختر <b>المادة</b> أولاً، ثم لكل فوج: <b>المستوى</b> → <b>المسار</b> → <b>الحصة</b></li>
 <li><b>الرياضيات والعربية:</b> 4 أفواج × 65 دقيقة لكل فوج</li>
 <li><b>الفرنسية:</b> فوجان فقط × 135 دقيقة لكل فوج</li>
+<li><b>الحياة المدرسية:</b> 4 أفواج × 65 دقيقة لكل فوج — مضمون الحصص قابل للتعديل من تبويب «إدارة البيانات»</li>
 <li>استخدم زر <b>📋 نسخ للكل</b> لتطبيق مسار فوج معين على جميع الأفواج</li>
 <li>تُعرض <b>مراحل سير الدرس</b> تلقائياً حسب المادة</li>
 </ul>
@@ -384,6 +391,9 @@ return { groups: 2, duration: 135, label: 'الفرنسية م2-م6: فوجان 
 if(sub && sub.includes('عربية')){
 if(isL1) return { groups: 2, duration: 135, label: 'العربية م1: فوجان × 135 دقيقة' };
 return { groups: 4, duration: 65, label: 'العربية م2-م6: 4 أفواج × 65 دقيقة' };
+}
+if(sub && sub.includes('مدرسية')){
+return { groups: 4, duration: 65, label: 'الحياة المدرسية: 4 أفواج × 65 دقيقة' };
 }
 return { groups: 4, duration: 65, label: 'الرياضيات: 4 أفواج × 65 دقيقة' };
 }
@@ -1480,7 +1490,33 @@ if(allData["المستوى الخامس"]["اللغة الفرنسية"]["الم
 
 // تحديث واجهة المستخدم لإظهار التصحيح
 document.querySelector('.header-meta').textContent = 'النسخة 5.3 • قاعدة 2026/2027 • فرنسة كاملة للمذكرة الفرنسية • تصحيحات إملائية';
-console.log('✅ رقعة 5.2 محملة: تم فصل مساري الفرنسية للخامس والسادس بنجاح');/* =====================================================
+console.log('✅ رقعة 5.2 محملة: تم فصل مساري الفرنسية للخامس والسادس بنجاح');
+
+/* =====================================================
+ 4.6 رقعة 5.26: مادة «الحياة المدرسية» في كل المستويات
+ (نموذج حصة عام قابل للتعديل من تبويب إدارة البيانات)
+ ===================================================== */
+(function(){
+const subjectName = 'الحياة المدرسية';
+const starterLessons = [
+{lesson:1,page:"—",routine:"التهيئة: استقبال المتعلمين وتسجيل الحضور",numbers:"قراءة لوحة قواعد القسم والمدرسة",ops:"كتابة قاعدة أو رسمها على لوحة القسم",game:"لعبة اختيار السلوك الصحيح",objectives:"التعرف على قواعد الحياة المدرسية والالتزام بها",independent:"نشاط: قاعدة ألتزم بها في المدرسة",materials:"صور من البيئة المدرسية – بطاقات القواعد – السبورة"},
+{lesson:2,page:"—",routine:"التهيئة: ترتيب اللوازم والمحافظة على نظافة القسم",numbers:"قراءة صور لنظافة الطاولة والساحة",ops:"تلوين لوحة «قسمي نظيف»",game:"لعبة «أين مكاني؟»",objectives:"المحافظة على نظافة القسم وترتيب اللوازم",independent:"نشاط: أرتب حقيبتي وأطبقتي",materials:"صور للنظافة – بطاقات ترتيب – مناديل"},
+{lesson:3,page:"—",routine:"التهيئة: تحية الصباح وأخذ الكلمة بالدور",numbers:"قراءة قواعد الحوار والاستماع للآخر",ops:"كتابة جملة «أستمع ثم أجيب»",game:"لعبة سلة الكلمات",objectives:"احترام أدوار الحوار والعمل الجماعي",independent:"نشاط: أعمل مع زميلي باحترام",materials:"بطاقات الأدوار – كرة صغيرة – السبورة"},
+{lesson:4,page:"—",routine:"التهيئة: قواعد الأمن والتنقل داخل المدرسة",numbers:"قراءة لوحة «أين أذهب؟ وكيف؟»",ops:"رسم مسار آمن من القسم إلى الساحة",game:"لعبة الإشارات (قف / تقدم / انتظر)",objectives:"التعرف على قواعد الأمن والسلامة المدرسية",independent:"نشاط: أرسم طريقي الآمن",materials:"لوحة مسار المدرسة – بطاقات إشارات – أقلام"},
+{lesson:5,page:"—",routine:"التهيئة: احترام الممتلكات والوسائل المشتركة",numbers:"قراءة صور للكتب والوسائل المدرسية",ops:"كتابة قاعدة «أحفظ أمانة المدرسة»",game:"لعبة «المال والحرام؟»",objectives:"احترام الممتلكات المشتركة والحفاظ عليها",independent:"نشاط: أعتني بكتابي وكراستي",materials:"كتب وأدوات مدرسية – بطاقات قواعد – صور"},
+{lesson:6,page:"—",routine:"التهيئة: مراجعة قواعد الأسبوع وتقويم سلوكي بسيط",numbers:"قراءة لوحة القواعد أسبوعياً",ops:"تعبئة شبكة تتبع صغيرة بالتقييم",game:"لعبة «من يلتزم أكثر؟»",objectives:"تقويم مدى الالتزام بقواعد الحياة المدرسية",independent:"نشاط: أقيّم التزامي خلال الأسبوع",materials:"شبكة تتبع – نجوم تقدير – بطاقات القواعد"}
+];
+Object.keys(allData).forEach(function(lvl){
+if(!allData[lvl]) return;
+if(!allData[lvl][subjectName]) allData[lvl][subjectName] = {};
+if(!allData[lvl][subjectName]['المسار الواحد'] || !allData[lvl][subjectName]['المسار الواحد'].length){
+allData[lvl][subjectName]['المسار الواحد'] = starterLessons.map(function(l){ return Object.assign({},l); });
+}
+});
+console.log('✅ رقعة 5.26: مادة الحياة المدرسية مضافة لكل المستويات (قابلة للتعديل)');
+})();
+
+/* =====================================================
    5. متغيرات الحالة العامة
 ===================================================== */
 const customLessons = JSON.parse(localStorage.getItem('customLessons_v11')||'{}');
@@ -1503,7 +1539,7 @@ function changeLevel(){
   $('subject').innerHTML = '';
   subjects.forEach(s => {
     const count = Object.values(allData[lvl][s]).reduce((sum,arr)=>sum+arr.length,0);
-    const icon = s.includes('رياضيات')?'🔢':s.includes('عربية')?'📖':'🇫🇷';
+    const icon = s.includes('رياضيات')?'🔢':s.includes('عربية')?'📖':s.includes('مدرسية')?'🏫':'🇫🇷';
     const o = document.createElement('option');
     o.value = s;
     o.textContent = `${icon} ${s} (${count})`;
@@ -1777,7 +1813,7 @@ function resetEditFields(){
    10. توليد المذكرة
 ===================================================== */
 const TR_LEVELS={'المستوى الأول':'1re année','المستوى الثاني':'2e année','المستوى الثالث':'3e année','المستوى الرابع':'4e année','المستوى الخامس':'5e année','المستوى السادس':'6e année'};
-const TR_SUBJECTS={'اللغة الفرنسية':'Français','اللغة العربية':'Arabe','الرياضيات':'Mathématiques'};
+const TR_SUBJECTS={'اللغة الفرنسية':'Français','اللغة العربية':'Arabe','الرياضيات':'Mathématiques','الحياة المدرسية':'Vie scolaire'};
 const TR_PATHS={'المسار المشترك':'Parcours commun','المسار الواحد':'Parcours unique','المسار الأول':'Parcours 1','المسار الثاني':'Parcours 2','المسار 1':'Parcours 1','المسار 2':'Parcours 2'};
 function gen(){
   const lvl = $('level').value;
@@ -1875,21 +1911,24 @@ const trS = s => isFrench?(TR_SUBJECTS[s]||s):s;
    11. الإحصائيات والعرض
 ===================================================== */
 function updateStats(){
-  let math=0,ar=0,fr=0;
+  let math=0,ar=0,fr=0,life=0;
   Object.values(allData).forEach(lvl=>{
     Object.keys(lvl).forEach(sub=>{
       const count = Object.values(lvl[sub]).reduce((sum,arr)=>sum+arr.length,0);
       if(sub.includes('رياضيات')) math += count;
       else if(sub.includes('عربية')) ar += count;
       else if(sub.includes('فرنسية')) fr += count;
+      else if(sub.includes('مدرسية')) life += count;
     });
   });
   $('mathCount').textContent = toArabicNum(math);
   $('arCount').textContent = toArabicNum(ar);
   $('frCount').textContent = toArabicNum(fr);
+  $('lifeCount').textContent = toArabicNum(life);
   $('mathStatus').innerHTML = `<span class="counter">${toArabicNum(math)}</span> حصة موزعة على المسارات`;
   $('arStatus').innerHTML = `<span class="counter">${toArabicNum(ar)}</span> حصة موزعة على المسارات`;
   $('frStatus').innerHTML = `<span class="counter">${toArabicNum(fr)}</span> حصة للمستويات 2-6`;
+  $('lifeStatus').innerHTML = `<span class="counter">${toArabicNum(life)}</span> حصة موزعة على المسارات`;
 }
 function renderLevelsList(){
   let html = '<div style="display:grid;gap:10px">';
@@ -1900,7 +1939,7 @@ function renderLevelsList(){
     Object.keys(allData[lvl]).forEach(sub=>{
       Object.keys(allData[lvl][sub]).forEach(pth=>{
         const count = allData[lvl][sub][pth].length;
-        const cls = sub.includes('رياضيات')?'math':sub.includes('عربية')?'ar':'fr';
+        const cls = sub.includes('رياضيات')?'math':sub.includes('مدرسية')?'ar':sub.includes('عربية')?'ar':'fr';
         const color = cls==='math'?'var(--math)':cls==='ar'?'var(--ar)':'var(--fr)';
         html += `<span style="background:${color};color:#fff;padding:4px 10px;border-radius:12px;margin:2px;display:inline-block;font-size:10px">${sub} — ${pth}: ${toArabicNum(count)} درس</span>`;
       });
@@ -3157,7 +3196,7 @@ if(document.getElementById('subj_g'+g))return;
 var card=document.getElementById('groupCard'+g);if(!card)return;
 var p=document.getElementById('pathway_g'+g);if(!p)return;
 var div=document.createElement('div');div.className='field';
-div.innerHTML='<label>📚 مادة الفوج</label><select id="subj_g'+g+'" onchange="changeGroupSubject('+g+')"><option value="">↳ المادة الرئيسية</option><option value="الرياضيات">🔢 الرياضيات</option><option value="اللغة العربية">📖 اللغة العربية</option><option value="اللغة الفرنسية">🇫🇷 اللغة الفرنسية</option><option value="none">🚫 غير معني (استبعاد)</option></select>';
+div.innerHTML='<label>📚 مادة الفوج</label><select id="subj_g'+g+'" onchange="changeGroupSubject('+g+')"><option value="">↳ المادة الرئيسية</option><option value="الرياضيات">🔢 الرياضيات</option><option value="اللغة العربية">📖 اللغة العربية</option><option value="اللغة الفرنسية">🇫🇷 اللغة الفرنسية</option><option value="الحياة المدرسية">🏫 الحياة المدرسية</option><option value="none">🚫 غير معني (استبعاد)</option></select>';
 card.insertBefore(div,p.closest('.field'));
 });
 }

@@ -13,6 +13,7 @@ import React, {
   useMemo,
   useReducer,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import type {
   DayId,
@@ -23,24 +24,18 @@ import type {
   Period,
   Subject,
   TimetableState,
-  Timing,
 } from "./types";
 import {
   DEFAULT_INFO,
-  DEFAULT_SUBJECTS,
   defaultPeriods,
   emptyPlans,
-  isValidLevelNumber,
   makeInitialState,
-  parseLevelNumber,
   uid,
 } from "./defaults";
 
-/** مفتاح حفظ مشروع استعمال الزمن في localStorage — تقرؤه طبقة الجسر للقراءة فقط */
-export const STORAGE_KEY = "mp_timetable_generator_v1";
+const STORAGE_KEY = "mp_timetable_generator_v1";
+const subscribeNoop = () => () => {};
 const PROFILE_KEY = "mp_teacher_profile_v1";
-/* تُستعمل مرّة واحدة لنقل التوقيت المحفوظ من 17:30 إلى 17:25 */
-const TIMING_1725_MIGRATION_KEY = "mp_timetable_timing_1725_migrated";
 const MAX_HISTORY = 60;
 
 /* ============================ الأحداث ============================ */
@@ -48,10 +43,8 @@ const MAX_HISTORY = 60;
 export type Action =
   | { type: "LOAD"; state: TimetableState }
   | { type: "SET_INFO"; patch: Partial<Info> }
-  | { type: "SET_TIMING"; patch: Partial<Timing> }
   | { type: "SET_DESIGN"; patch: Partial<Design> }
   | { type: "SET_SUBJECT"; id: string; patch: Partial<Subject> }
-  | { type: "RESET_SUBJECT_COLORS" }
   | { type: "SET_ORIENTATION"; orientation: Orientation }
   | { type: "SET_DAYS"; days: DayId[] }
   /* ===== يوم واحد ===== */
@@ -76,8 +69,6 @@ function clonePeriods(list: Period[], keepSubjects: boolean): Period[] {
     ...p,
     id: uid(),
     subjectId: keepSubjects ? p.subjectId : null,
-    levelId: keepSubjects ? p.levelId : undefined,
-    group: keepSubjects ? p.group : undefined,
   }));
 }
 
@@ -121,9 +112,6 @@ function applyAction(state: TimetableState, action: Action): TimetableState {
     case "SET_INFO":
       return { ...state, info: { ...state.info, ...action.patch } };
 
-    case "SET_TIMING":
-      return { ...state, timing: { ...state.timing, ...action.patch } };
-
     case "SET_DESIGN":
       return { ...state, design: { ...state.design, ...action.patch } };
 
@@ -133,15 +121,6 @@ function applyAction(state: TimetableState, action: Action): TimetableState {
         subjects: state.subjects.map((s) =>
           s.id === action.id ? { ...s, ...action.patch } : s
         ),
-      };
-
-    case "RESET_SUBJECT_COLORS":
-      return {
-        ...state,
-        subjects: state.subjects.map((s) => {
-          const def = DEFAULT_SUBJECTS.find((d) => d.id === s.id);
-          return def ? { ...s, color: def.color } : s;
-        }),
       };
 
     case "SET_ORIENTATION":
@@ -316,24 +295,10 @@ export function normalizeInfo(raw: RawInfo | undefined | null): Info {
         groups: Array.isArray(l.groups)
           ? l.groups.filter((g): g is string => typeof g === "string")
           : [],
-        /* رقم المستوى: نحافظ على الرقم الصحيح الموجود، وإلا نشتقه من الاسم
-           عند الترحيل (حقل اختياري — التوافق الرجعي لا يتأثر). */
-        ...(isValidLevelNumber(l.levelNumber)
-          ? { levelNumber: l.levelNumber }
-          : parseLevelNumber(l.name) != null
-            ? { levelNumber: parseLevelNumber(l.name) }
-            : {}),
       }));
   }
   if (!levels.length && (legacyLevel || legacySection)) {
-    const legacyEntry: LevelEntry = {
-      id: uid(),
-      name: legacyLevel,
-      groups: legacySection ? [legacySection] : [],
-    };
-    const derived = parseLevelNumber(legacyLevel);
-    if (derived != null) legacyEntry.levelNumber = derived;
-    levels = [legacyEntry];
+    levels = [{ id: uid(), name: legacyLevel, groups: legacySection ? [legacySection] : [] }];
   }
 
   return { ...base, ...raw, levels };
@@ -399,10 +364,6 @@ function normalizeState(v: unknown): TimetableState | null {
     info: normalizeInfo(s.info),
     days: s.days,
     plans,
-    timing: {
-      ...base.timing,
-      ...(s.timing && typeof s.timing === "object" ? s.timing : {}),
-    },
     subjects: s.subjects.length ? s.subjects : base.subjects,
     design: { ...base.design, ...s.design },
     orientation: s.orientation === "portrait" ? "portrait" : "landscape",
@@ -416,18 +377,7 @@ function loadInitial(): TimetableState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const normalized = normalizeState(safeParse(raw));
-    if (normalized) {
-      /* ترحيل مرة واحدة: كانت نهاية المسائية الافتراضية 17:30 وأصبحت 17:25.
-         نحفظ الحالة فورًا حتى لا يعيد التحميل المزدوج (StrictMode) قراءة القيمة القديمة. */
-      if (!localStorage.getItem(TIMING_1725_MIGRATION_KEY)) {
-        if (normalized.timing.afternoonEnd === "17:30") {
-          normalized.timing = { ...normalized.timing, afternoonEnd: "17:25" };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-        }
-        localStorage.setItem(TIMING_1725_MIGRATION_KEY, "1");
-      }
-      return normalized;
-    }
+    if (normalized) return normalized;
   } catch {
     /* تجاهل */
   }
@@ -490,13 +440,12 @@ export function TimetableProvider({ children }: { children: React.ReactNode }) {
     future: [],
   }));
   const hydratedRef = useRef(false);
-  const [hydrated, setHydrated] = React.useState(false);
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const saveTimer = useRef<number | null>(null);
 
   useEffect(() => {
     dispatch({ type: "LOAD", state: loadInitial() });
     hydratedRef.current = true;
-    setHydrated(true);
   }, []);
 
   // حفظ تلقائي (مُخمَّد)

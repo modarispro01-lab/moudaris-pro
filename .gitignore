@@ -37,6 +37,16 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local-only credentials and downloaded source files
+.local-admin-credentials.txt
+data/sources/*.pdf
+data/sources/*.docx
+data/sources/extracted-text.json
+data/sources/page-lines.txt
+data/sources/test-*.pdf
+data/sources/test-*.png
+data/sources/test-*.mjs
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

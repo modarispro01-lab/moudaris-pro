@@ -38,6 +38,7 @@ export const DEFAULT_SUBJECTS: Subject[] = [
   { id: "sport", name: "التربية البدنية", color: "#DB2777" },
   { id: "amz", name: "اللغة الأمازيغية", color: "#4338CA" },
   { id: "art", name: "التربية الفنية", color: "#0891B2" },
+  { id: "life", name: "الحياة المدرسية", color: "#65A30D" },
 ];
 
 export const SUBJECT_BY_ID = DEFAULT_SUBJECTS.reduce(
