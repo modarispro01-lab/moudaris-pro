@@ -23,17 +23,20 @@ import type {
   Orientation,
   Period,
   Subject,
+  Timing,
   TimetableState,
 } from "./types";
 import {
   DEFAULT_INFO,
+  DEFAULT_SUBJECTS,
+  DEFAULT_TIMING,
   defaultPeriods,
   emptyPlans,
   makeInitialState,
   uid,
 } from "./defaults";
 
-const STORAGE_KEY = "mp_timetable_generator_v1";
+export const STORAGE_KEY = "mp_timetable_generator_v1";
 const subscribeNoop = () => () => {};
 const PROFILE_KEY = "mp_teacher_profile_v1";
 const MAX_HISTORY = 60;
@@ -59,6 +62,8 @@ export type Action =
   | { type: "COPY_TIMES"; from: DayId; to: DayId } // توقيت فقط (مواد فارغة)
   | { type: "APPLY_DAY_TO_ALL"; day: DayId }
   | { type: "RESET_ALL_PERIODS" }
+  | { type: "SET_TIMING"; patch: Partial<Timing> }
+  | { type: "RESET_SUBJECT_COLORS" }
   | { type: "UNDO" }
   | { type: "REDO" };
 
@@ -218,6 +223,18 @@ function applyAction(state: TimetableState, action: Action): TimetableState {
         plans: { ...emptyPlans(), ...Object.fromEntries(state.days.map((d) => [d, defaultPeriods()])) },
       };
 
+    case "SET_TIMING":
+      return { ...state, timing: { ...state.timing, ...action.patch } };
+
+    case "RESET_SUBJECT_COLORS":
+      return {
+        ...state,
+        subjects: state.subjects.map((s) => {
+          const def = DEFAULT_SUBJECTS.find((d) => d.id === s.id);
+          return def ? { ...s, color: def.color } : s;
+        }),
+      };
+
     default:
       return state;
   }
@@ -360,10 +377,16 @@ function normalizeState(v: unknown): TimetableState | null {
     ? { ...emptyPlans(), ...(s.plans as Record<string, Period[]>) }
     : upgradePlans(s);
 
+  const rawTiming = (s as { timing?: Partial<Timing> }).timing;
+  const timing: Timing = rawTiming && typeof rawTiming === "object"
+    ? { ...DEFAULT_TIMING, ...base.timing, ...rawTiming }
+    : (base.timing ?? { ...DEFAULT_TIMING });
+
   return {
     info: normalizeInfo(s.info),
     days: s.days,
     plans,
+    timing,
     subjects: s.subjects.length ? s.subjects : base.subjects,
     design: { ...base.design, ...s.design },
     orientation: s.orientation === "portrait" ? "portrait" : "landscape",
