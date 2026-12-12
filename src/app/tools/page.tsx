@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FileText, Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpen, BookOpenCheck } from 'lucide-react';
+import { FileText, Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpen, BookOpenCheck, LifeBuoy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Metadata } from "next";
 
@@ -37,6 +37,14 @@ const tools: ToolCard[] = [
     description: 'أنشئ مذكرة درس احترافية وجاهزة للطباعة في دقائق معدودة.',
     icon: FileText,
     color: 'bg-primary',
+    status: 'متاح الآن',
+  },
+  {
+    id: 'daily-memo-support',
+    title: 'المذكرة اليومية — الدعم المكثف',
+    description: 'المذكرة اليومية الاحترافية لفترة الدعم المكثف: عربية وفرنسية ورياضيات لجميع المستويات، مع طباعة A4.',
+    icon: LifeBuoy,
+    color: 'bg-accent',
     status: 'متاح الآن',
   },
   {
