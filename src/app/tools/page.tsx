@@ -45,7 +45,7 @@ const tools = [
   },
   {
     id: 'emploi-du-temps',
-    title: 'مولد استعمال الزمن',
+    title: 'مولد استعمال الزمن - الدعم المكثف',
     description: 'نظم حصصك الأسبوعية بسهولة مع قوالب جاهزة.',
     icon: Calendar,
     color: 'bg-secondary',
