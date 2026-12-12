@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FileText, Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpen, BookOpenCheck, LifeBuoy } from 'lucide-react';
+import { Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpenCheck, LifeBuoy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Metadata } from "next";
 
@@ -32,27 +32,11 @@ type ToolCard = {
 
 const tools: ToolCard[] = [
   {
-    id: 'daily-lesson-plan',
-    title: 'مولد المذكرة اليومية',
-    description: 'أنشئ مذكرة درس احترافية وجاهزة للطباعة في دقائق معدودة.',
-    icon: FileText,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
     id: 'daily-memo-support',
     title: 'المذكرة اليومية — الدعم المكثف',
     description: 'المذكرة اليومية الاحترافية لفترة الدعم المكثف: عربية وفرنسية ورياضيات لجميع المستويات، مع طباعة A4.',
     icon: LifeBuoy,
     color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'explicit-teaching',
-    title: 'المذكرة اليومية — التعليم الصريح',
-    description: 'مذكرة يومية كاملة وفق مراحل التعليم الصريح، انطلاقاً من التوازيع المرحلية الرسمية للرياضيات.',
-    icon: BookOpen,
-    color: 'bg-primary',
     status: 'متاح الآن',
   },
   {

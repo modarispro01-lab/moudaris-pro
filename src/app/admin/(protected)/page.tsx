@@ -58,8 +58,8 @@ export default async function AdminDashboard() {
           <h1 className="mt-2 text-2xl font-extrabold text-primary">نظرة عامة على المنصة</h1>
           <p className="mt-1 text-sm text-slate-500">مراجعة المحتوى التربوي وجودة البيانات قبل أي نشر رسمي.</p>
         </div>
-        <Link href="/tools/daily-lesson-plan" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[11.5px] font-extrabold text-white hover:bg-primary/90">
-          <Sparkles className="h-4 w-4" /> فتح مخطط المذكرات
+        <Link href="/tools/daily-memo-support" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[11.5px] font-extrabold text-white hover:bg-primary/90">
+          <Sparkles className="h-4 w-4" /> فتح مذكرة الدعم المكثف
         </Link>
       </div>
 

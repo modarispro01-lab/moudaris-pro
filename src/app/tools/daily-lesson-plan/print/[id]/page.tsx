@@ -218,8 +218,8 @@ export default async function PrintPlanPage({ params, searchParams }: Props) {
     <div className="planner-print-page min-h-screen bg-slate-200 px-3 py-5 print:bg-white print:p-0">
       <div className="print-hide mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/tools/daily-lesson-plan" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-extrabold text-slate-600 hover:bg-slate-50">
-            <ArrowRight className="h-3.5 w-3.5" /> العودة للمخطط
+          <Link href="/tools/daily-memo-support" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-extrabold text-slate-600 hover:bg-slate-50">
+            <ArrowRight className="h-3.5 w-3.5" /> العودة لمذكرة الدعم المكثف
           </Link>
           <PrintButton />
           <a href={`/api/plans/${plan.id}/pdf?template=formal`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-extrabold text-slate-600 hover:bg-slate-50">

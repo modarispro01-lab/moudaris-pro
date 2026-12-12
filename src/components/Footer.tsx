@@ -21,7 +21,7 @@ export default function Footer() {
           <h4 className="font-bold mb-3 text-[#fbbf24]">روابط سريعة</h4>
           <ul className="space-y-2 text-sm text-white/85">
             <li>
-              <Link href="/tools/daily-lesson-plan" className="hover:text-white transition-colors">
+              <Link href="/tools/daily-memo-support" className="hover:text-white transition-colors">
                 📘 المذكرة اليومية
               </Link>
             </li>

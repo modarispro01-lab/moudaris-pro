@@ -62,7 +62,7 @@ export default function LoginPage() {
 
       <div className="flex flex-wrap gap-3 justify-center pt-2">
         <Link
-          href="/tools/daily-lesson-plan"
+          href="/tools/daily-memo-support"
           className="bg-primary text-on-primary font-bold px-6 py-3 rounded-xl hover:opacity-90 transition"
         >
           📘 العودة إلى الأداة

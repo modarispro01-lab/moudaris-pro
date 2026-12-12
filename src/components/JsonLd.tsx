@@ -19,9 +19,9 @@ export default function JsonLd() {
       },
       {
         "@type": "WebApplication",
-        "@id": "https://modarispro.com/tools/daily-lesson-plan#app",
+        "@id": "https://modarispro.com/tools/daily-memo-support#app",
         name: "المذكرة اليومية للدعم المكثف",
-        url: "https://modarispro.com/tools/daily-lesson-plan",
+        url: "https://modarispro.com/tools/daily-memo-support",
         applicationCategory: "EducationalApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript",
