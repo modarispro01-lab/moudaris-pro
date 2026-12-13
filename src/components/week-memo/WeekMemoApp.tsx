@@ -128,7 +128,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
           aria-label="ترتيب المرحلة"
         >
           {[0, 1, 2, 3, 4].map((i) => (
-            <option key={i} value={i}>المرحلة {i + 1}</option>
+            <option key={i} value={i}>المرحلة {i + 2}</option>
           ))}
         </select>
         <label>

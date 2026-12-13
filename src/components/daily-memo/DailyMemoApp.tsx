@@ -56,6 +56,7 @@ import {
   findWeek,
   groupsForLevel,
   isComponentAxisSubject,
+  displayStageTitle,
   legacyDraftKey,
   lessonBreakMinutes,
   levelSessionCount,
@@ -624,7 +625,7 @@ function buildGroupedMemo(
     academicYear: profile.academicYear || defaultAcademicYear(),
     genders: profile.genders,
     level: plans.map((plan) => plan.level.levelLabel_ar).join(" · "),
-    stage: activePlan.stage.title_ar,
+    stage: displayStageTitle(activePlan.stage.title_ar),
     subject:
       activePlan.level.subject_ar ||
       activePlan.level.subject ||
@@ -2045,7 +2046,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
               >
                 {level.stages.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.title_ar}
+                    {displayStageTitle(item.title_ar)}
                   </option>
                 ))}
               </select>

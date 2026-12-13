@@ -92,7 +92,7 @@ export function dayToMemoSheets(day: DayDoc, opts: Options): WeekSheet[] {
         academicYear: opts.profile.academicYear,
         genders: opts.profile.genders,
         level: levels.join(" · "),
-        stage: `المرحلة رقم ${opts.stageIndex + 1}`,
+        stage: `المرحلة رقم ${opts.stageIndex + 2}`,
         subject: subjects.join(" · "),
         date: day.date,
         unit: "",

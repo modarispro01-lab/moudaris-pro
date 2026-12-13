@@ -23,6 +23,7 @@ import {
   levelSessionCount,
   sessionLabel,
   sessionSources,
+  displayStageTitle,
 } from "./types";
 
 interface Props {
@@ -166,7 +167,7 @@ export default function WeekMap({
           </button>
           <div className="memo-stage-current">
             <span>{level.levelLabel_ar}</span>
-            <strong>{stage.title_ar}</strong>
+            <strong>{displayStageTitle(stage.title_ar)}</strong>
           </div>
           <button
             type="button"
