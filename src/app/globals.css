@@ -779,7 +779,10 @@ body {
     background: #ffffff !important;
   }
 
-  body * {
+  /* عزل الطباعة يخصّ مسار «طباعة المذكرة» (planner-print-page) فقط.
+     بدون :has() تُخفى أيضًا وثائق أدوات أخرى (المذكرة اليومية الاحترافية،
+     مذكرة الأسبوع) لأن كل عناصرها تُطابق body * فتُطبع أوراقًا بيضاء. */
+  body:has(.planner-print-page) * {
     visibility: hidden;
   }
 
