@@ -1,0 +1,23 @@
+/* ============================================================
+   تجاوزات الوضع الداكن على أدوات Tailwind (bg-white)
+   (نُقل من globals.css ضمن تقسيم المرحلة 2 — المحتوى كما هو)
+   ============================================================ */
+
+/* ============================================================
+   الوضع الداكن: بطاقات bg-white تصبح سطح الثيم. تُستثنى وثائق
+   الطباعة والمعاينة (ورق A4 يبقى أبيض في الوضعين).
+   ============================================================ */
+[data-theme="dark"]
+  .bg-white:not(.print-sheet, .memo-sheet, .tt-sheet):not(.print-sheet *):not(.memo-sheet *):not(.tt-print-portal *) {
+  background-color: var(--surface);
+}
+[data-theme="dark"]
+  .bg-white\/70:not(.print-sheet *):not(.memo-sheet *):not(.tt-print-portal *),
+[data-theme="dark"]
+  .bg-white\/75:not(.print-sheet *):not(.memo-sheet *):not(.tt-print-portal *),
+[data-theme="dark"]
+  .bg-white\/80:not(.print-sheet *):not(.memo-sheet *):not(.tt-print-portal *),
+[data-theme="dark"]
+  .bg-white\/90:not(.print-sheet *):not(.memo-sheet *):not(.tt-print-portal *) {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+}

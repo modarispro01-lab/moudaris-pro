@@ -1,0 +1,269 @@
+/* ============================================================
+   الثيم والأساسيات: المتغيرات، @theme inline، body، التمرير، زر الثيم
+   (نُقل من globals.css ضمن تقسيم المرحلة 2 — المحتوى كما هو)
+   ============================================================ */
+
+/* ============================================================
+   نظام الثيم — متغيرات وقت التشغيل (فاتح على :root / داكن على
+   [data-theme="dark"]). رموز Tailwind في @theme inline تشير إليها
+   فتنقلب الألوان فور تغيّر السمة دون إعادة تحميل.
+   ============================================================ */
+:root {
+  --bg: #f8fafc;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f4f8;
+  --text: #172033;
+  --text-2: #475569;
+  --text-muted: #5b6b7e;
+  --border: #e2e8f0;
+  /* --primary للخلفيات والأزرار؛ --primary-text للنصوص والروابط
+     (قيمة أفتح في الداكن)؛ --on-primary نص ثابت فوق primary */
+  --primary: #123b5d;
+  --primary-text: #123b5d;
+  --on-primary: #ffffff;
+  /* نص داكن ثابت فوق الكهرماني (accent) — يعمل بالوضعين */
+  --on-accent: #172033;
+  /* accent كنص/أيقونة: أغمق في الفاتح لتباين ≥4.5:1، والفاتح نفسه في الداكن */
+  --accent-text: #b45309;
+  --secondary: #0f766e;
+  --accent: #f59e0b;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #c0392b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --input-bg: #fafbfc;
+  --table-header-bg: #eaf2f8;
+  --table-row-alt: #f8fafc;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg-elevated: #151824;
+  --surface: #161a22;
+  --surface-2: #1c2130;
+  --text: #e6e8ec;
+  --text-2: #c6cdd9;
+  --text-muted: #9aa3b2;
+  --border: #2a3040;
+  --primary: #2e5e86;
+  --primary-text: #8ec2ea;
+  --on-primary: #ffffff;
+  --on-accent: #172033;
+  --accent-text: #fbbf24;
+  --secondary: #15756b;
+  --accent: #fbbf24;
+  --success: #2ecc71;
+  --warning: #fbbf24;
+  --danger: #e74c3c;
+  /* في الداكن تُستبدل الظلال القاتمة بحدود خفيفة */
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --input-bg: #141822;
+  --table-header-bg: #1a1f2a;
+  --table-row-alt: #14181f;
+  color-scheme: dark;
+}
+
+/* ============================================================
+   تدرّجات slate/gray: قيمها الفاتحة الأصلية حرفيًا في الوضع الفاتح،
+   وقيم الثيم الداكنة في الوضع الداكن — لتنقلب البطاقات والحدود
+   والنصوص المكتوبة بأصناف slate/gray دون تعديل مئات المواضع.
+   ============================================================ */
+:root {
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --gray-950: #030712;
+}
+
+[data-theme="dark"] {
+  --slate-50: #1c2130;
+  --slate-100: #1c2130;
+  --slate-200: #2a3040;
+  --slate-300: #3a4356;
+  --slate-400: #9aa3b2;
+  --slate-500: #9aa3b2;
+  --slate-600: #c6cdd9;
+  --slate-700: #c6cdd9;
+  --slate-800: #e6e8ec;
+  --slate-900: #e6e8ec;
+  --slate-950: #e6e8ec;
+  --gray-50: #1c2130;
+  --gray-100: #1c2130;
+  --gray-200: #2a3040;
+  --gray-300: #3a4356;
+  --gray-400: #9aa3b2;
+  --gray-500: #9aa3b2;
+  --gray-600: #c6cdd9;
+  --gray-700: #c6cdd9;
+  --gray-800: #e6e8ec;
+  --gray-900: #e6e8ec;
+  --gray-950: #e6e8ec;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--bg-elevated);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+
+  /* تدرّج slate/gray: قيم فاتحة حرفية في الفاتح وقيم داكنة في الداكن */
+  --color-slate-50: var(--slate-50);
+  --color-slate-100: var(--slate-100);
+  --color-slate-200: var(--slate-200);
+  --color-slate-300: var(--slate-300);
+  --color-slate-400: var(--slate-400);
+  --color-slate-500: var(--slate-500);
+  --color-slate-600: var(--slate-600);
+  --color-slate-700: var(--slate-700);
+  --color-slate-800: var(--slate-800);
+  --color-slate-900: var(--slate-900);
+  --color-slate-950: var(--slate-950);
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+  --color-gray-950: var(--gray-950);
+
+  --font-sans: "Tajawal", sans-serif;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  direction: rtl;
+}
+
+/* انتقال قصير بين الثيمين — يُعطَّل لمن يفضّل تقليل الحركة.
+   العناصر ذات انتقالات أعلى خصوصية (مثل .edt-tab) تحتفظ بقواعدها */
+@media screen and (prefers-reduced-motion: no-preference) {
+  *,
+  ::before,
+  ::after {
+    transition-property: background-color, color, border-color, fill, stroke;
+    transition-duration: 180ms;
+    transition-timing-function: ease;
+  }
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+[data-theme="dark"] ::selection {
+  background: var(--primary-text);
+  color: var(--bg);
+}
+
+/* شريط التمرير */
+@media screen {
+  * {
+    scrollbar-color: var(--border) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+/* مؤشر تركيز موحّد للوحة المفاتيح */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* زر تبديل الثيم */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary-text);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--surface-2);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* عزل معاينة وثيقة التعليم الصريح: الورقة فاتحة دائمًا في الشاشة
+   والطباعة (الرموز الدلالية داخلها تُثبَّت على قيمها الفاتحة) */
+.print-sheet {
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f4f8;
+  --text: #172033;
+  --text-2: #475569;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #123b5d;
+  --primary-text: #123b5d;
+  --on-primary: #ffffff;
+  --on-accent: #172033;
+  --accent-text: #b45309;
+  --secondary: #0f766e;
+  --accent: #f59e0b;
+  --success: #27ae60;
+  --warning: #f39c12;
+  --danger: #c0392b;
+  --input-bg: #ffffff;
+  --table-header-bg: #eaf2f8;
+  --table-row-alt: #f8fafc;
+  --shadow: none;
+  color-scheme: light;
+}
