@@ -1,0 +1,137 @@
+/* ============================================================
+   وثائق الطباعة: A4 planner + تثبيت ألوان الطباعة على الفاتح
+   (نُقل من globals.css ضمن تقسيم المرحلة 2 — المحتوى كما هو)
+   ============================================================ */
+
+/* ============================================================
+   المذكرة اليومية — مستند الطباعة A4
+   ============================================================ */
+.print-sheet {
+  min-height: 297mm;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* عزل الطباعة يخصّ مسار «طباعة المذكرة» (planner-print-page) فقط.
+     بدون :has() تُخفى أيضًا وثائق أدوات أخرى (المذكرة اليومية الاحترافية،
+     مذكرة الأسبوع) لأن كل عناصرها تُطابق body * فتُطبع أوراقًا بيضاء. */
+  body:has(.planner-print-page) * {
+    visibility: hidden;
+  }
+
+  .planner-print-page,
+  .planner-print-page * {
+    visibility: visible;
+  }
+
+  .planner-print-page {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .print-sheet tr,
+  .print-sheet .break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  .print-sheet thead {
+    display: table-header-group;
+  }
+
+  .compact-phases-continued {
+    break-before: page;
+  }
+
+  .print-break-before {
+    break-before: page;
+  }
+
+  /* Keep the footer on the physical page bottom and reserve room for it. */
+  .print-sheet > div {
+    padding-bottom: 12mm;
+  }
+
+  .print-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0 !important;
+    padding-top: 2mm;
+    background: #ffffff;
+  }
+}
+
+/* ============================================================
+   الطباعة فاتحة دائمًا بغض النظر عن الثيم: إعادة تثبيت متغيرات
+   الثيم على قيمها الفاتحة داخل السياق المطبوع (ألوان فقط).
+   ============================================================ */
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --bg: #ffffff;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f0f4f8;
+    --text: #172033;
+    --text-2: #475569;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #123b5d;
+    --primary-text: #123b5d;
+    --on-primary: #ffffff;
+    --on-accent: #172033;
+    --accent-text: #b45309;
+    --secondary: #0f766e;
+    --accent: #f59e0b;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --danger: #c0392b;
+    --shadow: none;
+    --input-bg: #ffffff;
+    --table-header-bg: #eaf2f8;
+    --table-row-alt: #f8fafc;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    --slate-950: #020617;
+  }
+  [data-theme="dark"],
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+}

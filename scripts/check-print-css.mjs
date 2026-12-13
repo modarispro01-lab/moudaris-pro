@@ -14,6 +14,11 @@ import path from "node:path";
 const root = process.cwd();
 const files = [
   "src/app/globals.css",
+  "src/app/styles/theme.css",
+  "src/app/styles/print-isolation.css",
+  "src/app/styles/print-sheets.css",
+  "src/app/styles/timetable-editor.css",
+  "src/app/styles/overrides.css",
   "src/components/daily-memo/memo.css",
   "src/components/week-memo/week-memo.css",
 ];
@@ -24,12 +29,10 @@ const report = [];
 /** يستخرج كل كتلة تُخفي العناصر العامة داخل سياق الطباعة */
 function findUnscopedHideRules(css) {
   const hits = [];
-  // نبحث عن تحديد visibility: hidden ثم نقرأ المحدِّد (selector) الذي يسبقه
   const re = /([^{}]+)\{([^{}]*visibility\s*:\s*hidden[^{}]*)\}/gi;
   let m;
   while ((m = re.exec(css)) !== null) {
     const selector = m[1].split("}").pop().trim().replace(/\s+/g, " ");
-    // نتحقق أن الكتلة داخل @media print
     const before = css.slice(0, m.index);
     const printIdx = before.lastIndexOf("@media print");
     if (printIdx === -1) continue;
@@ -37,7 +40,6 @@ function findUnscopedHideRules(css) {
     const opens = (before.slice(printIdx).match(/\{/g) || []).length;
     if (closes >= opens) continue; // @media print أُغلق قبل هذه الكتلة
 
-    // المحدِّدات الخطرة: تعميم على كل العناصر دون شرط
     const isBroad = /(^|,\s*)(body\s*\*|html\s+body\s*\*|body\s+[a-z*])/i.test(selector);
     const isScoped = selector.includes(":has(") || selector.includes(".");
 
@@ -64,25 +66,41 @@ for (const rel of files) {
   }
 }
 
-// تحقق إضافي: عزل الطباعة يجب أن يبقى مشروطاً بمسار المذكرة
-const globalsPath = path.join(root, "src/app/globals.css");
-if (fs.existsSync(globalsPath)) {
-  const globals = fs.readFileSync(globalsPath, "utf8");
-  const hasGuarded = /body:has\(\.planner-print-page\)\s*\*/.test(globals);
-  const hasLegacy = /(^|\n)\s*body\s*\*\s*\{/.test(globals);
-  if (!hasGuarded) {
+/* عزل الطباعة يجب أن يبقى مشروطاً بمسار المذكرة */
+const isolationPath = path.join(root, "src/app/styles/print-isolation.css");
+if (!fs.existsSync(isolationPath)) {
+  failed = true;
+  report.push("❌ src/app/styles/print-isolation.css مفقود (تقسيم globals.css ناقص)");
+} else {
+  const css = fs.readFileSync(isolationPath, "utf8");
+  if (!/body:has\(\.tt-print-portal\)/.test(css)) {
     failed = true;
-    report.push("❌ globals.css: عزل الطباعة المشروط body:has(.planner-print-page) مفقود");
+    report.push("❌ print-isolation.css: عزل مولّد استعمال الزمن مفقود");
   } else {
-    report.push("✅ globals.css: عزل الطباعة مشروط بمسار المذكرة");
-  }
-  if (hasLegacy) {
-    failed = true;
-    report.push("❌ globals.css: ما زالت هناك قاعدة body * غير مشروطة");
+    report.push("✅ print-isolation.css: عزل مولّد استعمال الزمن موجود");
   }
 }
 
-// تحقق أن وثائق الأدوات تحتوي قواعد طباعة صريحة (لا تُعتمد على الإخفاء العام)
+/* قاعدة الإخفاء المشروطة بمسار «طباعة المذكرة» تعيش في print-sheets.css */
+const sheetsPath = path.join(root, "src/app/styles/print-sheets.css");
+if (!fs.existsSync(sheetsPath)) {
+  failed = true;
+  report.push("❌ src/app/styles/print-sheets.css مفقود");
+} else {
+  const css = fs.readFileSync(sheetsPath, "utf8");
+  if (!/body:has\(\.planner-print-page\)\s*\*/.test(css)) {
+    failed = true;
+    report.push("❌ print-sheets.css: عزل الطباعة المشروط body:has(.planner-print-page) مفقود");
+  } else {
+    report.push("✅ print-sheets.css: عزل الطباعة مشروط بمسار المذكرة");
+  }
+  if (/(^|\n)\s*body\s*\*\s*\{/.test(css)) {
+    failed = true;
+    report.push("❌ print-sheets.css: ما زالت هناك قاعدة body * غير مشروطة");
+  }
+}
+
+/* وثائق الأدوات يجب أن تحتوي قواعد طباعة صريحة */
 for (const [rel, needle] of [
   ["src/components/daily-memo/memo.css", ".memo-print-portal"],
   ["src/components/week-memo/week-memo.css", ".wm-print"],
