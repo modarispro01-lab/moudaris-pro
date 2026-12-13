@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   verify:
-    name: lint · print-guard · unit · build
+    # اسم الفحص الظاهر في GitHub وفي «Required status checks» — لا تغيّره دون تحديث Ruleset
+    name: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
