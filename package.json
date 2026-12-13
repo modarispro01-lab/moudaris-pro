@@ -21,7 +21,10 @@
     "test:pdf": "node --env-file=.env.local --import tsx tests/pdf/pdf.test.ts",
     "pretest": "npm run db:generate:local",
     "test": "npm run test:unit && npm run test:integration && npm run test:pdf",
-    "postinstall": "prisma generate --schema prisma/schema.prisma"
+    "postinstall": "prisma generate --schema prisma/schema.prisma",
+    "check:print-css": "node scripts/check-print-css.mjs",
+    "verify:critical": "node scripts/verify-critical.mjs",
+    "ci:local": "npm run lint && npm run check:print-css && npm run test:unit && npm run build"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

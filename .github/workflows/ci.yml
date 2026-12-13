@@ -1,0 +1,53 @@
+name: CI
+
+# فحوصات إلزامية على كل فرع/PR قبل الدمج في main.
+# لا تستدعي أي أسرار إنتاج: القيم هنا وهمية والبناء يتحمل غياب قاعدة البيانات.
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: lint · print-guard · unit · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # قيم وهمية: Prisma يحتاج الصيغة فقط، وصفحات الموقع تتعامل مع فشل القاعدة بـ try/catch
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      AUTH_SECRET: ci-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: تثبيت الحزم
+        run: npm ci
+
+      # سكربتات الاختبار المحلية تقرأ .env.local عبر --env-file
+      - name: تهيئة بيئة محلية وهمية
+        run: echo 'DATABASE_URL="file:./dev.db"' > .env.local
+
+      - name: توليد Prisma Client
+        run: npx prisma generate --schema prisma/schema.prisma
+
+      - name: تدقيق الكود (lint)
+        run: npm run lint
+
+      - name: حارس الطباعة (CSS)
+        run: npm run check:print-css
+
+      - name: اختبارات الوحدة
+        run: npm run test:unit
+
+      - name: بناء الإنتاج
+        run: npm run build

@@ -41,7 +41,9 @@ test('signed admin session tokens reject tampering and expiry', () => {
   assert.equal(verifyAdminSessionToken(undefined), false);
   assert.equal(verifyAdminSessionToken(''), false);
   assert.equal(verifyAdminSessionToken(`${token}x`), false);
-  assert.equal(verifyAdminSessionToken(token.replace(/.$/, 'A')), false);
+  /* تعديل حرف أخير مختلف فعلاً: استبداله بـ A قد لا يغيّر شيئاً إن كان A أصلاً */
+  const tampered = token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+  assert.equal(verifyAdminSessionToken(tampered), false);
 
   const [payload] = token.split('.');
   const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
