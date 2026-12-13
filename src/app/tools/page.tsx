@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Calendar, CalendarClock, Sparkles, ArrowRight, Layers, FolderTree, IdCard, Table2, NotebookPen, Award, Tags, ScrollText, Network, BookOpenCheck, LifeBuoy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { TOOLS, PUBLIC_TOOLS, SITE_URL, toolUrl } from '@/lib/tools-catalog';
+import { JsonLdScript } from '@/components/SeoJsonLd';
 import type { Metadata } from "next";
 
 // ===== Meta Tags للـ SEO =====
@@ -30,136 +32,54 @@ type ToolCard = {
   isPrivate?: boolean;
 };
 
-const tools: ToolCard[] = [
-  {
-    id: 'daily-memo-support',
-    title: 'المذكرة اليومية — الدعم المكثف',
-    description: 'المذكرة اليومية الاحترافية لفترة الدعم المكثف: عربية وفرنسية ورياضيات لجميع المستويات، مع طباعة A4.',
-    icon: LifeBuoy,
-    color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'daily-memo-explicit',
-    isPrivate: true,
-    title: 'المذكرة اليومية الاحترافية',
-    description: 'مذكرة يومية للتعليم الصريح في الرياضيات والنشاط العلمي: موضوع الدرس من التوزيع الرسمي، تعديل مباشر، وطباعة A4.',
-    icon: BookOpenCheck,
-    color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'mind-map',
-    title: 'الخريطة الذهنية للحصة',
-    description: 'المذكرة اليومية في شكل خريطة ذهنية: عربية · فرنسية · رياضيات، وفق مراحل التعليم الصريح.',
-    icon: Network,
-    color: 'bg-secondary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'emploi-du-temps',
-    title: 'مولد استعمال الزمن - الدعم المكثف',
-    description: 'نظم حصصك الأسبوعية بسهولة مع قوالب جاهزة.',
-    icon: Calendar,
-    color: 'bg-secondary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'timetable-generator',
-    isPrivate: true,
-    title: 'مولّد استعمال الزمن — التعليم الصريح',
-    description: 'ابرمج كل يوم على حدة: توقيت حرّ لكل حصة ومواد مستقلة، مع طباعة A4.',
-    icon: CalendarClock,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'week-memo',
-    isPrivate: true,
-    title: 'مذكرة الأسبوع الكاملة',
-    description: 'مذكرة أسبوعية كاملة مولّدة من استعمال الزمن: كل الأيام في شاشة واحدة قابلة للتعديل، مع طباعة A4 رسمية.',
-    icon: CalendarClock,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'cover-generator',
-    title: 'واجهات وأغلفة الملفات',
-    description: 'صمّم واجهة ملفّك التربوي بألوان متعددة، جاهزة للطباعة A4.',
-    icon: Layers,
-    color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'cumulative-dossier',
-    title: 'الملف التراكمي',
-    description: 'غلاف وفهرس وفواصل مرقّمة لكل أقسام ملفّك التراكمي.',
-    icon: FolderTree,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'teacher-card',
-    title: 'البطاقة الشخصية للأستاذ',
-    description: 'بطاقة رسمية بالعربية والفرنسية: شخصية وإدارية ومهنية.',
-    icon: IdCard,
-    color: 'bg-secondary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'grading-grid',
-    title: 'شبكات التنقيط والتفريغ',
-    description: 'نقط قسمك مع حساب تلقائي للمجموع والمعدل والرتبة.',
-    icon: Table2,
-    color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'notes-generator',
-    title: 'مولّد الملاحظات التقديرية',
-    description: 'ملاحظات جاهزة لكل تلميذ حسب معدّله، بثلاث نبرات وقابلة للتعديل.',
-    icon: NotebookPen,
-    color: 'bg-secondary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'certificates',
-    title: 'شواهد التقدير والتشجيع',
-    description: 'شهادة أنيقة لكل تلميذ: تفوّق، تقدير، مشاركة، مواظبة.',
-    icon: Award,
-    color: 'bg-accent',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'name-tags',
-    title: 'بطاقات أسماء التلاميذ',
-    description: 'بطاقات طاولات القسم (Affichettes) جاهزة للقصّ والطباعة.',
-    icon: Tags,
-    color: 'bg-primary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'classroom-rules',
-    title: 'ميثاق وقوانين القسم',
-    description: 'ملصق ملوّن بقواعد القسم قابلة للتعديل، جاهز للتعليق.',
-    icon: ScrollText,
-    color: 'bg-secondary',
-    status: 'متاح الآن',
-  },
-  {
-    id: 'ai-generator',
-    title: 'مولد الجذاذات بالذكاء الاصطناعي',
-    description: 'دع الذكاء الاصطناعي يقترح عليك أنشطة وأهدافاً للدرس.',
-    icon: Sparkles,
-    color: 'bg-purple-600',
-    status: 'قريباً',
-  },
-];
+/* الأيقونات والألوان: تفاصيل عرض محلية — البيانات في src/lib/tools-catalog.ts */
+const TOOL_VISUALS: Record<string, { icon: LucideIcon; color: string }> = {
+  'daily-memo-support': { icon: LifeBuoy, color: 'bg-accent' },
+  'daily-memo-explicit': { icon: BookOpenCheck, color: 'bg-accent' },
+  'mind-map': { icon: Network, color: 'bg-secondary' },
+  'emploi-du-temps': { icon: Calendar, color: 'bg-secondary' },
+  'timetable-generator': { icon: CalendarClock, color: 'bg-primary' },
+  'week-memo': { icon: CalendarClock, color: 'bg-primary' },
+  'cover-generator': { icon: Layers, color: 'bg-accent' },
+  'cumulative-dossier': { icon: FolderTree, color: 'bg-primary' },
+  'teacher-card': { icon: IdCard, color: 'bg-secondary' },
+  'grading-grid': { icon: Table2, color: 'bg-accent' },
+  'notes-generator': { icon: NotebookPen, color: 'bg-secondary' },
+  'certificates': { icon: Award, color: 'bg-accent' },
+  'name-tags': { icon: Tags, color: 'bg-primary' },
+  'classroom-rules': { icon: ScrollText, color: 'bg-secondary' },
+  'ai-generator': { icon: Sparkles, color: 'bg-purple-600' },
+};
+
+const tools: ToolCard[] = TOOLS.map((tool) => ({
+  ...tool,
+  ...(TOOL_VISUALS[tool.id] ?? { icon: Sparkles, color: 'bg-primary' }),
+}));
 
 // ===== المكون الرئيسي للصفحة =====
 export default function ToolsPage() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Schema أدوات الموقع (المتصفح والزواحف) */}
+      <JsonLdScript
+        data={{
+          "@context": "https://schema.org",
+          "@graph": PUBLIC_TOOLS.map((tool) => ({
+            "@type": "WebApplication",
+            "@id": `${toolUrl(tool.id)}#app`,
+            name: tool.title,
+            url: toolUrl(tool.id),
+            description: tool.description,
+            applicationCategory: "EducationalApplication",
+            operatingSystem: "Any",
+            browserRequirements: "Requires JavaScript",
+            inLanguage: "ar",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            offers: { "@type": "Offer", price: "0", priceCurrency: "MAD" },
+            audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+          })),
+        }}
+      />
       {/* ===== الهيدر ===== */}
       <section className="bg-primary py-12">
         <div className="mx-auto max-w-7xl px-4 text-center">

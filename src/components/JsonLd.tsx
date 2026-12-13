@@ -1,42 +1,39 @@
+import { SITE_URL } from "@/lib/tools-catalog";
+
+/**
+ * Schema الأساسي للموقع (يُحمَّل في كل الصفحات):
+ * Organization + WebSite فقط — خفيف وصحيح دلالياً.
+ * أدوات الموقع تُوصف في صفحة /tools نفسها (WebApplication لكل أداة عامة).
+ */
 export default function JsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://modarispro.com/#org",
+        "@id": `${SITE_URL}/#org`,
         name: "Modaris Pro",
-        url: "https://modarispro.com",
+        url: SITE_URL,
         email: "contact@modarispro.com",
+        areaServed: "MA",
+        knowsLanguage: ["ar", "fr"],
       },
       {
         "@type": "WebSite",
-        "@id": "https://modarispro.com/#website",
-        url: "https://modarispro.com",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: "Modaris Pro",
         inLanguage: "ar",
-        publisher: { "@id": "https://modarispro.com/#org" },
-      },
-      {
-        "@type": "WebApplication",
-        "@id": "https://modarispro.com/tools/daily-memo-support#app",
-        name: "المذكرة اليومية للدعم المكثف",
-        url: "https://modarispro.com/tools/daily-memo-support",
-        applicationCategory: "EducationalApplication",
-        operatingSystem: "Any",
-        browserRequirements: "Requires JavaScript",
-        inLanguage: "ar",
-        isPartOf: { "@id": "https://modarispro.com/#website" },
-        offers: { "@type": "Offer", price: "0", priceCurrency: "MAD" },
-        audience: { "@type": "EducationalAudience", educationalRole: "teacher" },
+        publisher: { "@id": `${SITE_URL}/#org` },
       },
     ],
   };
 
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: json }}
     />
   );
 }

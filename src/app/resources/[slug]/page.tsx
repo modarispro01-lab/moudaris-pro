@@ -11,6 +11,8 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import Link from 'next/link';
+import { LearningResourceJsonLd, BreadcrumbsJsonLd } from '@/components/SeoJsonLd';
+import { SITE_URL } from '@/lib/tools-catalog';
 
 // ===== توليد Meta Tags ديناميكية لكل مورد =====
 export async function generateMetadata({
@@ -81,6 +83,27 @@ export default async function ResourcePage({
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Schema: المورد التعليمي + مسار التنقل */}
+      <LearningResourceJsonLd
+        resource={{
+          title: resource.title,
+          description: resource.description,
+          slug: resource.slug,
+          fileType: resource.fileType,
+          isPremium: resource.isPremium,
+          levelName: resource.level?.name,
+          subjectName: resource.subject?.name,
+          createdAt: resource.createdAt,
+          updatedAt: resource.updatedAt,
+        }}
+      />
+      <BreadcrumbsJsonLd
+        items={[
+          { name: "الرئيسية", url: SITE_URL },
+          { name: "الموارد", url: `${SITE_URL}/resources` },
+          { name: resource.title, url: `${SITE_URL}/resources/${resource.slug}` },
+        ]}
+      />
       {/* ===== شريط التنقل (Breadcrumbs) ===== */}
       <div className="bg-surface border-b border-border">
         <div className="mx-auto max-w-5xl px-4 py-4 flex items-center gap-2 text-sm text-muted">
