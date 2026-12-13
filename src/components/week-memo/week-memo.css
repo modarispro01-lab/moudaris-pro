@@ -438,7 +438,8 @@
 }
 
 @media print {
-  /* إخفاء واجهة التطبيق فقط — ترويسة الموقع وتذييله يُخفيان أصلاً بقاعدة globals.css:234 (body > *)،
+  /* إخفاء واجهة التطبيق فقط — ترويسة الموقع وتذييله يُخفيان بعقد الطباعة الموحّد
+     في styles/print-isolation.css (body > *:not(.print-document)).
      ولا يجوز إخفاء header هنا لأن ترويسة MemoSheet الرسمية عنصر <header className="ms-head"> */
   .wm-toolbar,
   .wm-day,
@@ -457,7 +458,7 @@
 
   .wm-print { display: block !important; }
 
-  /* يتقدّم على القاعدة العامة في globals.css: body > *:not(.tt-print-portal) { display:none } */
+  /* يتقدّم على عقد العزل الموحّد (.print-document) لإبقاء هندسة التعدد الصفحات */
   html body > .wm-print {
     display: block !important;
     position: static !important;

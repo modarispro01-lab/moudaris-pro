@@ -66,18 +66,45 @@ for (const rel of files) {
   }
 }
 
-/* عزل الطباعة يجب أن يبقى مشروطاً بمسار المذكرة */
+/* عقد العزل الموحّد: كل وثيقة طباعة تحمل print-document */
 const isolationPath = path.join(root, "src/app/styles/print-isolation.css");
 if (!fs.existsSync(isolationPath)) {
   failed = true;
-  report.push("❌ src/app/styles/print-isolation.css مفقود (تقسيم globals.css ناقص)");
+  report.push("❌ src/app/styles/print-isolation.css مفقود");
 } else {
   const css = fs.readFileSync(isolationPath, "utf8");
-  if (!/body:has\(\.tt-print-portal\)/.test(css)) {
+  if (!/body\s*>\s*\*:not\(\.print-document\)/.test(css)) {
     failed = true;
-    report.push("❌ print-isolation.css: عزل مولّد استعمال الزمن مفقود");
+    report.push("❌ print-isolation.css: قاعدة الإخفاء الموحّدة body > *:not(.print-document) مفقودة");
   } else {
-    report.push("✅ print-isolation.css: عزل مولّد استعمال الزمن موجود");
+    report.push("✅ print-isolation.css: عقد العزل الموحّد موجود");
+  }
+  if (!/@media print[\s\S]*\.print-document\s*\{[\s\S]*display:\s*block/.test(css)) {
+    failed = true;
+    report.push("❌ print-isolation.css: قاعدة إظهار .print-document مفقودة");
+  } else {
+    report.push("✅ print-isolation.css: إظهار .print-document عند الطباعة");
+  }
+}
+
+/* كل جذر طباعة في المكوّنات يجب أن يحمل الصنف */
+for (const [rel, needle] of [
+  ["src/components/daily-memo/DailyMemoApp.tsx", "memo-print-portal"],
+  ["src/components/week-memo/WeekPrintSheet.tsx", "wm-print"],
+  ["src/components/timetable/TimetableGenerator.tsx", "tt-print-portal"],
+]) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs)) {
+    failed = true;
+    report.push(`❌ ${rel}: غير موجود`);
+    continue;
+  }
+  const src = fs.readFileSync(abs, "utf8");
+  const okContract = new RegExp(`className="[^"]*${needle}[^"]*print-document[^"]*"`).test(src);
+  if (okContract) report.push(`✅ ${rel}: الجذر يحمل print-document`);
+  else {
+    failed = true;
+    report.push(`❌ ${rel}: الجذر ${needle} لا يحمل print-document`);
   }
 }
 

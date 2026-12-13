@@ -2270,7 +2270,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
 
       {mounted && memo
         ? createPortal(
-            <div className="memo-print-portal">
+            <div className="memo-print-portal print-document">
               <style>{`@page { size: A4 portrait; margin: 0; }`}</style>
               <MemoSheet
                 memo={viewMemo ?? memo}
