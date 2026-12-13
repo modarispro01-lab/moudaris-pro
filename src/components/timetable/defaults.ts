@@ -47,6 +47,23 @@ export const SUBJECT_BY_ID = DEFAULT_SUBJECTS.reduce(
   {} as Record<string, Subject>
 );
 
+/** لوحة ألوان يختار منها الأستاذ عند إضافة مادة جديدة يدويًا */
+export const CUSTOM_SUBJECT_COLORS = [
+  "#B45309",
+  "#4338CA",
+  "#DB2777",
+  "#0891B2",
+  "#EA580C",
+  "#0D9488",
+  "#9333EA",
+  "#DC2626",
+];
+
+/** لون مقترح لمادة جديدة — يقفز في اللوحة بعد كل إضافة */
+export function pickSubjectColor(existingCount: number): string {
+  return CUSTOM_SUBJECT_COLORS[existingCount % CUSTOM_SUBJECT_COLORS.length];
+}
+
 /* ============================ القوالب البصرية ============================ */
 
 export const TEMPLATES: Template[] = [

@@ -48,6 +48,7 @@ export type Action =
   | { type: "SET_INFO"; patch: Partial<Info> }
   | { type: "SET_DESIGN"; patch: Partial<Design> }
   | { type: "SET_SUBJECT"; id: string; patch: Partial<Subject> }
+  | { type: "ADD_SUBJECT"; subject: Subject }
   | { type: "SET_ORIENTATION"; orientation: Orientation }
   | { type: "SET_DAYS"; days: DayId[] }
   /* ===== يوم واحد ===== */
@@ -127,6 +128,18 @@ function applyAction(state: TimetableState, action: Action): TimetableState {
           s.id === action.id ? { ...s, ...action.patch } : s
         ),
       };
+
+    case "ADD_SUBJECT": {
+      // لا نكرر معرّفًا أو اسمًا موجودًا
+      const name = action.subject.name.trim();
+      if (!name) return state;
+      if (state.subjects.some((s) => s.id === action.subject.id)) return state;
+      if (state.subjects.some((s) => s.name.trim() === name)) return state;
+      return {
+        ...state,
+        subjects: [...state.subjects, { ...action.subject, name }],
+      };
+    }
 
     case "SET_ORIENTATION":
       return { ...state, orientation: action.orientation };

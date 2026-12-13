@@ -4,7 +4,7 @@
    محرّر حصص يوم واحد — توقيت أولًا، ثم المادة
    (يُستعمل داخل خطوة "برمجة الأيام" لكل يوم على حدة)
    ============================================================ */
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useTimetable } from "./store";
 import { dayPeriods, durationOf } from "./schedule";
+import { uid, pickSubjectColor } from "./defaults";
 import {
   cx,
   detectOverlaps,
@@ -30,8 +31,32 @@ export default function PeriodEditor({ day }: { day: DayId }) {
   const overlaps = detectOverlaps(list);
   const levels = (state.info.levels || []).filter((l) => l.name.trim());
 
+  /* حالة «إضافة مادة جديدة»: تُفتح عند طلب الأستاذ مادة غير موجودة */
+  const [addingSubject, setAddingSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState("");
+
   const update = (id: string, patch: Partial<typeof list[number]>) =>
     dispatch({ type: "UPDATE_PERIOD", day, id, patch });
+
+  /** إضافة مادة مخصّصة واختيارها في الحصة الحالية فورًا */
+  const addCustomSubject = (periodId: string) => {
+    const name = newSubjectName.trim();
+    if (!name) return;
+    const existing = state.subjects.find((s) => s.name.trim() === name);
+    if (existing) {
+      update(periodId, { subjectId: existing.id });
+    } else {
+      const subject = {
+        id: uid("s"),
+        name,
+        color: pickSubjectColor(state.subjects.length),
+      };
+      dispatch({ type: "ADD_SUBJECT", subject });
+      update(periodId, { subjectId: subject.id });
+    }
+    setNewSubjectName("");
+    setAddingSubject(false);
+  };
 
   return (
     <div className="space-y-3">
@@ -167,6 +192,52 @@ export default function PeriodEditor({ day }: { day: DayId }) {
                         </option>
                       ))}
                     </select>
+
+                    {/* إضافة مادة جديدة غير موجودة في الخيارات */}
+                    {!addingSubject ? (
+                      <button
+                        type="button"
+                        onClick={() => setAddingSubject(true)}
+                        title="لا تجد مادتك في القائمة؟ أضفها هنا"
+                        className="edt-btn edt-btn-sm edt-btn-outline"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> إضافة مادة
+                      </button>
+                    ) : (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          autoFocus
+                          value={newSubjectName}
+                          onChange={(e) => setNewSubjectName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") addCustomSubject(p.id);
+                            if (e.key === "Escape") setAddingSubject(false);
+                          }}
+                          placeholder="اسم المادة الجديدة…"
+                          className="edt-input edt-w-auto"
+                          style={{ minWidth: "11rem" }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => addCustomSubject(p.id)}
+                          disabled={!newSubjectName.trim()}
+                          className="edt-btn edt-btn-sm edt-btn-primary"
+                        >
+                          إضافة
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddingSubject(false);
+                            setNewSubjectName("");
+                          }}
+                          className="edt-btn edt-btn-sm edt-btn-outline"
+                        >
+                          إلغاء
+                        </button>
+                      </span>
+                    )}
                   </div>
                 )}
 
