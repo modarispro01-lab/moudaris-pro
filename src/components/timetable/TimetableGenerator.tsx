@@ -179,7 +179,7 @@ function Shell() {
       {/* ===== نسخة الطباعة ===== */}
       {mounted &&
         createPortal(
-          <div className="tt-print-portal">
+          <div className="tt-print-portal print-document">
             <style>{`@page { size: A4 ${state.orientation}; margin: 10mm; }`}</style>
             <TimetablePreview state={state} />
           </div>,

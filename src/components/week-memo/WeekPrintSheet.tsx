@@ -84,7 +84,7 @@ export default function WeekPrintSheet({ weeks, profile, stageIndex, subjectName
   }
 
   return (
-    <div className="wm-print" dir="rtl">
+    <div className="wm-print print-document" dir="rtl">
       {sheets.map((s) => (
         <div className="wm-print-page" key={s.key}>
           <MemoSheet memo={s.memo} template={template} />

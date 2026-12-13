@@ -3048,12 +3048,6 @@
 
 /* ============================ الطباعة ============================ */
 
-@media screen {
-  .memo-print-portal {
-    display: none !important;
-  }
-}
-
 @media print {
   @page {
     size: A4 portrait;
@@ -3070,17 +3064,10 @@
     overflow: hidden !important;
   }
 
-  body > *:not(.memo-print-portal) {
-    display: none !important;
-  }
-
-  /* يتقدّم على قاعدة الطباعة العامة الخاصة بأداة استعمال الزمن */
-  html body > .memo-print-portal {
-    display: block !important;
-  }
+  /* الإخفاء/الإظهار يتكفّل بهما العقد الموحّد في styles/print-isolation.css
+     (.print-document) — هنا هندسة الورقة فقط. */
 
   .memo-print-portal {
-    display: block !important;
     position: static !important;
     width: 210mm !important;
     height: 297mm !important;
