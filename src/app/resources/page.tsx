@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { Download, Search, Filter } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import type { Metadata } from "next";
+import { BreadcrumbsJsonLd } from '@/components/SeoJsonLd';
+import { SITE_URL } from '@/lib/tools-catalog';
 
 // ===== Meta Tags للـ SEO =====
 export const metadata: Metadata = {
@@ -60,6 +62,13 @@ export default async function ResourcesPage({
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Schema: مسار التنقل لمكتبة الموارد */}
+      <BreadcrumbsJsonLd
+        items={[
+          { name: "الرئيسية", url: SITE_URL },
+          { name: "الموارد", url: `${SITE_URL}/resources` },
+        ]}
+      />
       {/* ===== الهيدر ===== */}
       <section className="bg-primary py-12">
         <div className="mx-auto max-w-7xl px-4 text-center">
