@@ -66,11 +66,22 @@ export default function PrintSheet({ state }: { state: TimetableState }) {
       document.fonts.ready.then(schedule).catch(() => undefined);
     }
     window.addEventListener("resize", schedule);
+    /* القالب مخفيّ (display:none) على الشاشة، فقياسه عند التحميل = 0.
+       عند بدء الطباعة (Ctrl+P) لا يُطلق المتصفح resize، لذا نعيد القياس
+       على beforeprint وعلى تغيّر وسائط الطباعة حتى تُحسب نسبة التصغير. */
+    window.addEventListener("beforeprint", schedule);
+    const printMq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("print")
+        : null;
+    printMq?.addEventListener?.("change", schedule);
 
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("beforeprint", schedule);
+      printMq?.removeEventListener?.("change", schedule);
     };
   }, [pageH, state]);
 
@@ -79,7 +90,7 @@ export default function PrintSheet({ state }: { state: TimetableState }) {
       className="tt-page"
       dir="rtl"
       style={{
-        width: `${pageW}mm`,
+        width: `${pageW - PAGE_SAFETY_MM}mm`,
         height: `${pageH}mm`,
         overflow: "hidden",
         position: "relative",

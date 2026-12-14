@@ -15,6 +15,22 @@
   .print-document {
     display: none !important;
   }
+
+  /* استثناء قياس: قالب طباعة استعمال الزمن يُرسَم خارج الشاشة (بدل display:none)
+     حتى تُقاس أبعاده الطبيعية ويُحسب تصغيره إلى صفحة واحدة BEFORE فتح الطباعة.
+     (مع display:none يكون القياس 0 فلا تُحسب النسبة، فتخرج الطباعة على صفحتين). */
+  .tt-print-portal.print-document {
+    display: block !important;
+    position: fixed;
+    left: -30000px;
+    top: 0;
+    width: 296mm;
+    height: 209mm;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
 }
 
 @media print {
@@ -34,5 +50,17 @@
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
+  }
+
+  /* إلغاء استثناء القياس عند الطباعة: يعود القالب لموضعه الطبيعي */
+  .tt-print-portal.print-document {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    z-index: auto !important;
   }
 }
