@@ -374,6 +374,17 @@ function upgradePlans(legacy: LegacyState): Record<string, Period[]> {
   return plans;
 }
 
+/**
+ * ترقية الحالة المحفوظة: نضيف أي مادة افتراضية جديدة (أُضيفت في نسخة أحدث من
+ * التطبيق) لم تكن موجودة عند حفظ الحالة. لا نمسّ المواد المخصّصة ولا تعديلات
+ * الأستاذ (الاسم/اللون محفوظان لأن المطابقة بالمعرّف id).
+ */
+function withDefaultSubjects(list: Subject[]): Subject[] {
+  const present = new Set(list.map((s) => s.id));
+  const missing = DEFAULT_SUBJECTS.filter((s) => !present.has(s.id)).map((s) => ({ ...s }));
+  return missing.length ? [...list, ...missing] : list;
+}
+
 function normalizeState(v: unknown): TimetableState | null {
   if (!v || typeof v !== "object") return null;
   const s = v as LegacyState & Partial<TimetableState>;
@@ -400,7 +411,7 @@ function normalizeState(v: unknown): TimetableState | null {
     days: s.days,
     plans,
     timing,
-    subjects: s.subjects.length ? s.subjects : base.subjects,
+    subjects: withDefaultSubjects(s.subjects.length ? s.subjects : base.subjects),
     design: { ...base.design, ...s.design },
     orientation: s.orientation === "portrait" ? "portrait" : "landscape",
   };
