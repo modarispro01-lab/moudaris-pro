@@ -475,6 +475,23 @@ export default function TimetablePreview({ state }: Props) {
                 ...band.columns.map((p) => p.length)
               );
 
+              /* وزن الحصة = مدتها بالدقائق (كما يُستعمل في flexGrow داخل الخلية) */
+              const cellW = (p: Period) => {
+                const d = durationOf(p);
+                return Math.max(d > 0 ? d : 30, 10);
+              };
+              /* أطول يوم في هذه الفترة (مجموع أوزان حصصه) = مرجع المساحة */
+              const bandMinutes = Math.max(
+                1,
+                ...band.columns.map((periods) =>
+                  periods.reduce((sum, p) => sum + cellW(p), 0)
+                )
+              );
+              const naturalMm = Math.max(maxMin, bandMinutes * 0.3);
+              /* سقف التمدّد: يجعل حصة الساعة بارتفاع حصة عادية تقريباً
+                 (كانت تتمدد لتملأ الصفحة فتظهر كفترة مسائية كاملة) */
+              const capMm = naturalMm * 1.35;
+
               return (
                 <React.Fragment key={`band-${block.id}-${bandIndex}`}>
                   {/* ===== شريط الاستراحة: مرّة واحدة في الوسط ===== */}
@@ -577,15 +594,26 @@ export default function TimetablePreview({ state }: Props) {
                       style={{
                         display: "grid",
                         gridTemplateColumns: `repeat(${dayColumns.length}, minmax(0, 1fr))`,
-                        flexGrow: Math.max(maxMin, 1),
+                        flexGrow: bandMinutes,
                         flexShrink: 1,
                         flexBasis: 0,
                         minHeight: `${maxMin.toFixed(2)}mm`,
+                        maxHeight: `${capMm.toFixed(2)}mm`,
                       }}
                     >
                       {band.columns.map((periods, colIndex) => {
                         const dayHasAny =
                           dayColumns[colIndex].periods.length > 0;
+                        /* مجموع أوزان حصص هذا اليوم: الفرق عن bandMinutes
+                           يُملأ بفراغ شفاف حتى لا تتمدد حصة يوم أقصر لتملأ
+                           ارتفاع الباند كله (مثل حصة ساعة مقابل يوم كامل). */
+                        const colMinutes = periods.reduce(
+                          (sum, p) => sum + cellW(p),
+                          0
+                        );
+                        const colSpacer = Math.max(0, bandMinutes - colMinutes);
+                        /* أساس الفراغ المعادل = حصته من أدنى ارتفاع للباند */
+                        const spacerBasisMm = (maxMin * colSpacer) / bandMinutes;
                         return (
                           <div
                             key={dayColumns[colIndex].day.id}
@@ -619,7 +647,8 @@ export default function TimetablePreview({ state }: Props) {
                                   : ""}
                               </div>
                             ) : (
-                              periods.map((p, periodIndex) => {
+                              <>
+                                {periods.map((p, periodIndex) => {
                                 const subj = subjectOf(p.subjectId);
                                 const dur = durationOf(p);
                                 const audience =
@@ -633,6 +662,10 @@ export default function TimetablePreview({ state }: Props) {
                                   dur > 0 ? dur : 30,
                                   10
                                 );
+                                /* أساس الخلية = حصتها الزمنية من أدنى ارتفاع للباند
+                                   (مجموع الأساسات يساوي maxMin ثم يتوزّع التمدّد
+                                   بنفس النسبة، فتبقى حصة الساعة بنسبة 60/المجموع) */
+                                const basisMm = (maxMin * weight) / bandMinutes;
                                 const isLast =
                                   periodIndex === periods.length - 1;
 
@@ -679,7 +712,7 @@ export default function TimetablePreview({ state }: Props) {
                                     style={{
                                       flexGrow: weight,
                                       flexShrink: 1,
-                                      flexBasis: "auto",
+                                      flexBasis: `${basisMm.toFixed(3)}mm`,
                                       minHeight: cellMin(p),
                                       background: bg,
                                       color: fg,
@@ -835,7 +868,19 @@ export default function TimetablePreview({ state }: Props) {
                                     )}
                                   </div>
                                 );
-                              })
+                              })}
+                              {/* فراغ معادل للمدة غير المشغولة مقارنة بأطول يوم في نفس الفترة */}
+                              {colSpacer > 0 && (
+                                <div
+                                  aria-hidden="true"
+                                  style={{
+                                    flexGrow: colSpacer,
+                                    flexBasis: `${spacerBasisMm.toFixed(3)}mm`,
+                                    minHeight: 0,
+                                  }}
+                                />
+                              )}
+                              </>
                             )}
                           </div>
                         );
@@ -846,7 +891,7 @@ export default function TimetablePreview({ state }: Props) {
                   );
                   })}
 
-                {/* شريط الانتقال بين الفترتين */}
+                {/* شريط الانتقال بين الفترتين: رفيع بعرض الجدول كله */}
                 {blockIndex === 0 && transitionGap > 0 && (
                   <div
                     style={{
@@ -854,90 +899,63 @@ export default function TimetablePreview({ state }: Props) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      padding: "0.5mm 2mm",
+                      gap: "2mm",
+                      padding: "0.45mm 2mm",
                       background: hexToRgba(theme.headerBg, 0.035),
-                      borderTop: `0.8pt solid ${hexToRgba(theme.headerBg, 0.2)}`,
-                      borderBottom: `0.8pt solid ${hexToRgba(theme.headerBg, 0.2)}`,
+                      borderTop: `0.6pt solid ${hexToRgba(theme.headerBg, 0.2)}`,
+                      borderBottom: `0.6pt solid ${hexToRgba(theme.headerBg, 0.2)}`,
+                      whiteSpace: "nowrap",
+                      fontSize: fsMeta(7),
+                      fontWeight: 700,
+                      color: "#64748B",
+                      lineHeight: 1.1,
                     }}
                   >
-                    <div
+                    <ArrowRight
+                      aria-hidden="true"
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2.6mm",
-                        padding: "0.3mm 2.8mm",
-                        border: `1pt dashed ${hexToRgba(theme.headerBg, 0.35)}`,
-                        borderRadius: "2.8mm",
-                        background: theme.pageBg,
-                        boxShadow: `0 0 0 1mm ${hexToRgba(theme.headerBg, 0.06)}`,
+                        width: `${2.4 * fontScale}mm`,
+                        height: `${2.4 * fontScale}mm`,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span>انتقال واستراحة يومية</span>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: "0.6pt",
+                        height: `${2.6 * fontScale}mm`,
+                        background: hexToRgba(theme.headerBg, 0.3),
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span
+                      dir="ltr"
+                      style={{
+                        fontSize: fsTime(8.6),
+                        fontWeight: 800,
+                        color: theme.heading,
+                        direction: "ltr",
+                        unicodeBidi: "isolate",
                       }}
                     >
-                      <ArrowRight
-                        aria-hidden="true"
+                      {timing.morningEnd} → {timing.afternoonStart}
+                    </span>
+                    {showDuration && (
+                      <span
                         style={{
-                          width: `${3 * fontScale}mm`,
-                          height: `${3 * fontScale}mm`,
-                          flexShrink: 0,
-                        }}
-                      />
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: "0.5mm",
+                          fontSize: fsMeta(7),
+                          fontWeight: 800,
+                          color: theme.heading,
+                          padding: "0.15mm 1.4mm",
+                          borderRadius: "1.4mm",
+                          background: hexToRgba(theme.headerBg, 0.12),
+                          whiteSpace: "nowrap",
                         }}
                       >
-                        <span
-                          style={{
-                            fontSize: fsMeta(7.6),
-                            fontWeight: 700,
-                            color: "#64748B",
-                            textAlign: "center",
-                          }}
-                        >
-                          انتقال واستراحة يومية
-                        </span>
-                        <span
-                          dir="ltr"
-                          style={{
-                            fontSize: fsTime(10),
-                            fontWeight: 800,
-                            color: theme.heading,
-                            lineHeight: 1.2,
-                            direction: "ltr",
-                            unicodeBidi: "isolate",
-                          }}
-                        >
-                          {timing.morningEnd} → {timing.afternoonStart}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: fsMeta(7.8),
-                            fontWeight: 700,
-                            color: "#64748B",
-                            textAlign: "center",
-                          }}
-                        >
-                          من نهاية الفترة الصباحية إلى بداية الفترة المسائية
-                        </span>
-                        {showDuration && transitionGap > 0 && (
-                          <span
-                            style={{
-                              fontSize: fsMeta(7.2),
-                              fontWeight: 800,
-                              color: theme.heading,
-                              padding: "0.2mm 1.4mm",
-                              borderRadius: "1.4mm",
-                              background: hexToRgba(theme.headerBg, 0.12),
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            استراحة {formatDuration(transitionGap)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                        {formatDuration(transitionGap)}
+                      </span>
+                    )}
                   </div>
                 )}
               </React.Fragment>
