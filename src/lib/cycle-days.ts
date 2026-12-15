@@ -19,6 +19,15 @@ export function cycleAnchorIso(targetWeekStart: string, weekNumber: number): str
 }
 
 /**
+ * تاريخ بداية المرحلة كما اختاره الأستاذ(ة) — قد يكون وسط الأسبوع
+ * (مثلاً الخميس 17 دجنبر بدل الاثنين 14 دجنبر).
+ * إن لم يكن تاريخاً صالحاً نرجع إلى الاثنين حفاظاً على السلوك القديم.
+ */
+function exactStageStart(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : mondayOfIso(value);
+}
+
+/**
  * خريطة dayId → رقم اليوم داخل الدورة (1..طول الدورة) لأسبوع واحد.
  * الأيام غير الدراسية لا تأخذ رقمًا ولا تُحتسب.
  */
@@ -66,8 +75,9 @@ export function sessionCarryFor(opts: {
   const carry = new Map<string, number>();
   if (!len) return carry;
   const target = mondayOfIso(opts.targetWeekStart);
-  let week = opts.stageStartIso
-    ? mondayOfIso(opts.stageStartIso)
+  const startIso = opts.stageStartIso ? exactStageStart(opts.stageStartIso) : "";
+  let week = startIso
+    ? mondayOfIso(startIso)
     : cycleAnchorIso(target, opts.weekNumber ?? 1);
   let n = 0;
   /* سقف أمان: 12 أسبوعًا */
@@ -75,6 +85,8 @@ export function sessionCarryFor(opts: {
     const nonSchool = buildNonSchoolDays(opts.calendar, week);
     for (let i = 0; i < len; i++) {
       const date = addDaysIso(week, i);
+      /* الأيام السابقة لتاريخ بداية المرحلة لا تُحتسب */
+      if (startIso && date < startIso) continue;
       if (nonSchool[date]) continue;
       n += 1;
       for (const key of opts.keysForDay(dayOrder[i])) {
@@ -105,7 +117,8 @@ export function sessionWeekBaseFor(opts: {
   const out = new Map<string, number>();
   if (!len) return out;
   const target = mondayOfIso(opts.targetWeekStart);
-  let week = mondayOfIso(opts.stageStartIso);
+  const startIso = exactStageStart(opts.stageStartIso);
+  let week = mondayOfIso(startIso);
   if (!week || week > target) return out;
   const maxWeek = Math.max(1, opts.maxWeek ?? 6);
   const counts = new Map<string, number>();
@@ -116,6 +129,8 @@ export function sessionWeekBaseFor(opts: {
     const nonSchool = buildNonSchoolDays(opts.calendar, week);
     for (let i = 0; i < len; i++) {
       const date = addDaysIso(week, i);
+      /* الأيام السابقة لتاريخ بداية المرحلة لا تُحتسب */
+      if (date < startIso) continue;
       if (nonSchool[date]) continue;
       const w = Math.min(Math.floor(n / len) + 1, maxWeek);
       /* أول يوم دراسي في هذا الأسبوع التربوي: لقطة للحمل الحالي */
@@ -163,7 +178,8 @@ export function cyclePositions(opts: {
   const out: Record<string, CyclePosition> = {};
   if (!len) return out;
   const target = mondayOfIso(opts.targetWeekStart);
-  let week = mondayOfIso(opts.stageStartIso);
+  const startIso = exactStageStart(opts.stageStartIso);
+  let week = mondayOfIso(startIso);
   if (!week || week > target) return out;
   let n = 0;
   /* سقف أمان: 60 أسبوعًا */
@@ -171,6 +187,8 @@ export function cyclePositions(opts: {
     const nonSchool = buildNonSchoolDays(opts.calendar, week);
     for (let i = 0; i < len; i++) {
       const date = addDaysIso(week, i);
+      /* الأيام السابقة لتاريخ بداية المرحلة لا تُحتسب ولا تأخذ رقماً */
+      if (date < startIso) continue;
       if (nonSchool[date]) continue;
       n += 1;
       if (week === target) {
