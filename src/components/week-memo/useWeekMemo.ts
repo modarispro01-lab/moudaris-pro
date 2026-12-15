@@ -18,9 +18,11 @@ import { cyclePositions, sessionCarryFor, sessionWeekBaseFor } from "@/lib/cycle
 import { sessionTripleKeys } from "@/lib/timetable-memo-bridge";
 import { buildStageWeeks } from "@/lib/stage-weeks";
 import type { StageWeeksResult } from "@/lib/stage-weeks";
+import { mergeManualEdits } from "@/lib/week-memo-edits";
 import type {
   CalendarDay,
   CalendarOverrides,
+  LessonDoc,
   MindMapBranch,
   MindMapDoc,
   SkipReason,
@@ -50,7 +52,8 @@ export interface UseWeekMemoResult {
   stageStart: string;
   setStageStart: (v: string) => void;
   generate: () => void;
-  regenerate: () => void;
+  /** يعيد التوليد من استعمال الزمن مع الحفاظ على التعديلات اليدوية للحصص */
+  regenerate: () => { preserved: number };
   updateLesson: (lessonId: string, patch: Partial<LessonDocPatch>) => void;
   /** خريطة حصة محفوظة — مستقلة عن الأسبوع المحفوظ */
   mindMapFor: (key: string) => MindMapDoc | undefined;
@@ -257,10 +260,12 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
   }, [timetable, catalog, stageIndex, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
 
   /** إعادة التوليد بلا سؤال — الزر في الواجهة يطلب التأكيد الصريح قبل ندائها */
-  const regenerate = useCallback(() => {
-    if (!timetable) return;
+  const regenerate = useCallback((): { preserved: number } => {
+    if (!timetable) return { preserved: 0 };
     const start = mondayOfIso(weekStart || currentMondayIso());
-    if (!start) return;
+    if (!start) return { preserved: 0 };
+    /* الأسبوع المحفوظ قبل إعادة التوليد: مصدر الحقول التي عدّلها الأستاذ(ة) يدوياً */
+    const previous = workspace.weeks.find((w) => w.id === start) ?? null;
     /* سياق المرحلة: موضع كل يوم + حمل تسلسل الحصص قبل هذا الأسبوع */
     const positions = cyclePositions({
       stageStartIso: stageStart,
@@ -302,9 +307,12 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     if (Object.values(positions).some((p) => p.n > 36)) {
       ws.push("انتهت المرحلة: تجاوزت 36 يومًا دراسيًا — بدّل المرحلة من القائمة أعلى الصفحة.");
     }
+    /* الحفاظ على ما عدّله الأستاذ(ة) يدوياً بدل مسحه بالتوليد الجديد */
+    const merged = mergeManualEdits(newWeek, previous);
     setWeekStart(start);
-    saveWeek(newWeek, ws);
-  }, [timetable, catalog, stageIndex, stageStart, weekStart, saveWeek, nonSchoolDays, calendar]);
+    saveWeek(merged.week, ws);
+    return { preserved: merged.preservedLessons };
+  }, [timetable, catalog, stageIndex, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
 
   /** تعديل حصة داخل الأسبوع المحفوظ + وسم edited=true */
   const updateLesson = useCallback(
@@ -319,7 +327,19 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
                 days: w.days.map((d) => ({
                   ...d,
                   lessons: d.lessons.map((l) =>
-                    l.id === lessonId ? { ...l, ...patch, edited: true } : l
+                    l.id === lessonId
+                      ? {
+                          ...l,
+                          ...patch,
+                          edited: true,
+                          editedFields: Array.from(
+                            new Set([
+                              ...(l.editedFields ?? []),
+                              ...(Object.keys(patch) as (keyof LessonDocPatch)[]),
+                            ])
+                          ) as NonNullable<LessonDoc["editedFields"]>,
+                        }
+                      : l
                   ),
                 })),
               }

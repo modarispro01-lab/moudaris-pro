@@ -101,7 +101,21 @@ export interface LessonDoc {
   note?: string;
   mindMapDocId?: string;
   edited: boolean;
+  /** الحقول التي عدّلها الأستاذ(ة) يدوياً — تُحمى عند إعادة التوليد */
+  editedFields?: LessonEditableField[];
 }
+
+/** الحقول القابلة للتحرير في بطاقة الحصة */
+export type LessonEditableField =
+  | "timeFrom"
+  | "timeTo"
+  | "groupLabel"
+  | "component"
+  | "topic"
+  | "objectives"
+  | "stages"
+  | "materials"
+  | "note";
 
 /** فرع واحد في خريطة الحصة */
 export interface MindMapBranch {

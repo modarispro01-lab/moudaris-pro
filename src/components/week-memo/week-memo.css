@@ -301,6 +301,11 @@
   font-size: 13px;
   font-weight: 700;
 }
+.wm-stale.wm-ok {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
 .wm-stale button {
   margin-inline-start: auto;
   font-family: inherit;
