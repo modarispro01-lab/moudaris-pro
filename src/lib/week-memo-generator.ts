@@ -20,7 +20,7 @@ import type {
   LevelStage,
   LevelWeek,
 } from "@/components/daily-memo/types";
-import type { TimetableState } from "@/components/timetable/types";
+import type { DayId, TimetableState } from "@/components/timetable/types";
 import type {
   WeekDoc,
   DayDoc,
@@ -42,6 +42,8 @@ export interface GenerateWeekInput {
   weekNumber?: number;
   /** تاريخ الاثنين ISO: "2026-11-09" */
   weekStart: string;
+  /** تاريخ بداية المرحلة (قد يكون وسط الأسبوع): تُستبعد الأيام التي قبله */
+  stageStartIso?: string;
   /** أيام غير دراسية: تاريخ ISO ← سبب التخطي. فارغة في هذه المرحلة (المرحلة ٤ تملأها) */
   nonSchoolDays?: Record<string, SkipReason>;
   /** رقم اليوم داخل الدورة لكل يوم في الأسبوع (1..6) */
@@ -87,15 +89,27 @@ export function generateWeek(input: GenerateWeekInput): GenerateWeekResult {
   const warnings: string[] = [];
 
   try {
+    /* تاريخ بداية المرحلة قد يكون وسط الأسبوع: الأيام قبله ليست من المرحلة */
+    const hasStageStart =
+      !!input.stageStartIso && /^\d{4}-\d{2}-\d{2}$/.test(input.stageStartIso);
+    const stageStart = hasStageStart ? (input.stageStartIso as string) : "";
+    const beforeStage = new Set<DayId>(
+      hasStageStart
+        ? DAY_ORDER.filter((_, i) => addDays(start, i) < stageStart)
+        : []
+    );
+
     /* (أ) خطة الأسبوع من الجسر — مرة واحدة */
-    /* حدود الدورة: أيام العطلة لا تُحتسب، وأيام «اليوم الأول» تُصفّر العدّاد */
-    const skipDays = new Set(
-      DAY_ORDER.filter((_, i) => !!nonSchoolDays[addDays(start, i)])
+    /* حدود الدورة: أيام العطلة والأيام قبل بداية المرحلة لا تُحتسب */
+    const skipDays = new Set<DayId>(
+      DAY_ORDER.filter(
+        (day, i) => !!nonSchoolDays[addDays(start, i)] || beforeStage.has(day)
+      )
     );
     const plans: BridgeDayPlan[] = buildWeekPlans(state, {
       carry: input.sessionCarry,
       skipDays,
-    });
+    }).filter((plan) => !beforeStage.has(plan.day.dayId));
 
     /* عدّاد حصص كل ثلاثية (مادة+مستوى+فوج) لتحذير التجاوز (القاعدة و) */
     const tripleCount = new Map<string, { n: number; name: string; level: LevelData | null }>();

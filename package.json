@@ -16,7 +16,7 @@
     "db:studio:local": "node --env-file=.env.local node_modules/prisma/build/index.js studio --schema prisma/schema.local.prisma",
     "qa:data": "node --env-file=.env.local --import tsx scripts/data-quality.ts",
     "pdf:preview": "node --env-file=.env.local --import tsx scripts/preview-pdf.ts",
-    "test:unit": "node --env-file=.env.local --import tsx --test tests/unit/pedagogy.test.ts tests/unit/validation.test.ts tests/unit/auth.test.ts tests/unit/api.test.ts tests/unit/uploads.test.ts tests/unit/weekMemoEdits.test.mjs",
+    "test:unit": "node --env-file=.env.local --import tsx --test tests/unit/pedagogy.test.ts tests/unit/validation.test.ts tests/unit/auth.test.ts tests/unit/api.test.ts tests/unit/uploads.test.ts tests/unit/weekMemoEdits.test.mjs tests/unit/weekMemoStageStart.test.mjs",
     "test:integration": "node --env-file=.env.local --import tsx tests/integration/api.test.ts",
     "test:pdf": "node --env-file=.env.local --import tsx tests/pdf/pdf.test.ts",
     "pretest": "npm run db:generate:local",

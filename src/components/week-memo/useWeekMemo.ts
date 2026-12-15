@@ -48,9 +48,11 @@ export interface UseWeekMemoResult {
   setWeekStart: (v: string) => void;
   stageIndex: number;
   setStageIndex: (v: number) => void;
-  /** بداية المرحلة (تاريخ الاثنين ISO) — نقطة الصفر لحساب الأسبوع التربوي */
+  /** بداية المرحلة (أي يوم ISO، وقد يكون وسط الأسبوع) — نقطة الصفر لحساب الأسبوع التربوي */
   stageStart: string;
   setStageStart: (v: string) => void;
+  /** هل المذكرة المحفوظة لم تُحدَّث بعد وفق تاريخ بداية المرحلة الحالي؟ */
+  stageStartStale: boolean;
   generate: () => void;
   /** يعيد التوليد من استعمال الزمن مع الحفاظ على التعديلات اليدوية للحصص */
   regenerate: () => { preserved: number };
@@ -116,7 +118,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
   /* مدخلات المولّد */
   const [weekStart, setWeekStart] = useState("");
   const [stageIndex, setStageIndex] = useState(0);
-  const [stageStartState, setStageStartState] = useState("");
+  const [stageStartState, setStageStartState] = useState({ stageId: "", value: "" });
 
   /* تحذيرات آخر توليد (تُعرض في الشريط الأعلى) */
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -142,35 +144,62 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* الأسبوع المحفوظ المطابق لتاريخ الاثنين المختار */
+  /* المرحلة الحالية: لكل مرحلة مذكرتها المحفوظة حتى لو تشاركت نفس الأسبوع التقويمي */
+  const stageId = "stage-" + (stageIndex + 1);
+
+  /* الأسبوع المحفوظ المطابق لتاريخ الاثنين المختار ولهذه المرحلة */
   const week = useMemo(
-    () => (weekStart ? workspace.weeks.find((w) => w.id === weekStart) ?? null : null),
-    [workspace.weeks, weekStart]
+    () =>
+      weekStart
+        ? workspace.weeks.find((w) => w.id === weekStart && w.stageId === stageId) ?? null
+        : null,
+    [workspace.weeks, weekStart, stageId]
   );
 
-  /* المرحلة الحالية وبدايتها: نقطة الصفر لحساب الأسبوع التربوي */
-  const stageId = "stage-" + (stageIndex + 1);
+  /* بداية المرحلة: نقطة الصفر لحساب الأيام والأسابيع التربوية (قد تكون وسط الأسبوع) */
+  const localStageStart =
+    stageStartState.stageId === stageId ? stageStartState.value : "";
   const stageStart =
-    stageStartState || workspace.stageStart?.[stageId] || weekStart || currentMondayIso();
+    localStageStart || workspace.stageStart?.[stageId] || weekStart || currentMondayIso();
+
+  /* تنبيه إن تغيّر تاريخ بداية المرحلة بعد حفظ المذكرة المعروضة */
+  const stageStartStale = useMemo(() => {
+    if (!week || !weekStart) return false;
+    const startIso = /^\d{4}-\d{2}-\d{2}$/.test(stageStart)
+      ? stageStart
+      : mondayOfIso(stageStart);
+    const positions = cyclePositions({
+      stageStartIso: startIso,
+      targetWeekStart: weekStart,
+      calendar,
+    });
+    for (const day of week.days) {
+      if (day.date < startIso) return true;
+      const pos = positions[day.dayId];
+      if (!pos) continue;
+      if (day.cycleDay !== pos.day || day.weekNumber !== pos.week) return true;
+    }
+    return false;
+  }, [week, weekStart, stageStart, calendar]);
 
   /* القيمة الافتراضية: المخزّنة، وإلا أقدم أسبوع محفوظ في المرحلة، وإلا الاثنين الحالي */
   useEffect(() => {
     if (!ready) return;
     const stored = workspace.stageStart?.[stageId];
     if (stored) {
-      setStageStartState(stored);
+      setStageStartState({ stageId, value: stored });
       return;
     }
     const earliest = workspace.weeks
       .filter((w) => w.stageId === stageId)
       .map((w) => w.isoWeekStart)
       .sort()[0];
-    setStageStartState(earliest ?? currentMondayIso());
+    setStageStartState({ stageId, value: earliest ?? currentMondayIso() });
   }, [ready, stageId, workspace.stageStart, workspace.weeks]);
 
   const setStageStart = useCallback(
     (value: string) => {
-      setStageStartState(value);
+      setStageStartState({ stageId, value });
       update((ws) => ({
         ...ws,
         stageStart: { ...(ws.stageStart ?? {}), [stageId]: value },
@@ -197,7 +226,12 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
       };
       update((ws) => ({
         ...ws,
-        weeks: [decorated, ...ws.weeks.filter((w) => w.id !== decorated.id)],
+        weeks: [
+          decorated,
+          ...ws.weeks.filter(
+            (w) => !(w.id === decorated.id && w.stageId === decorated.stageId)
+          ),
+        ],
       }));
       setWarnings(wsWarnings);
     },
@@ -209,8 +243,8 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     if (!timetable) return;
     const start = mondayOfIso(weekStart || currentMondayIso());
     if (!start) return;
-    if (workspace.weeks.some((w) => w.id === start)) {
-      if (!window.confirm("توجد مذكرة محفوظة لهذا الأسبوع — استبدالها بالتوليد الجديد؟")) {
+    if (workspace.weeks.some((w) => w.id === start && w.stageId === stageId)) {
+      if (!window.confirm("توجد مذكرة محفوظة لهذا الأسبوع لهذه المرحلة — استبدالها بالتوليد الجديد؟")) {
         return;
       }
     }
@@ -245,19 +279,23 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
       catalog,
       stageIndex,
       weekStart: start,
+      stageStartIso: stageStart,
       nonSchoolDays,
       cycleDayByDay,
       cyclePosByDay,
       sessionCarry,
       sessionWeekBase,
     });
+    if (newWeek.days.length === 0) {
+      ws.push("لا توجد أيام دراسية لهذا الأسبوع ضمن المرحلة المختارة — تحقق من تاريخ بداية المرحلة.");
+    }
     /* نهاية المرحلة: 6 أسابيع × 6 أيام = 36 يومًا دراسيًا */
     if (Object.values(positions).some((p) => p.n > 36)) {
       ws.push("انتهت المرحلة: تجاوزت 36 يومًا دراسيًا — بدّل المرحلة من القائمة أعلى الصفحة.");
     }
     setWeekStart(start);
     saveWeek(newWeek, ws);
-  }, [timetable, catalog, stageIndex, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
+  }, [timetable, catalog, stageIndex, stageId, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
 
   /** إعادة التوليد بلا سؤال — الزر في الواجهة يطلب التأكيد الصريح قبل ندائها */
   const regenerate = useCallback((): { preserved: number } => {
@@ -265,7 +303,8 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     const start = mondayOfIso(weekStart || currentMondayIso());
     if (!start) return { preserved: 0 };
     /* الأسبوع المحفوظ قبل إعادة التوليد: مصدر الحقول التي عدّلها الأستاذ(ة) يدوياً */
-    const previous = workspace.weeks.find((w) => w.id === start) ?? null;
+    const previous =
+      workspace.weeks.find((w) => w.id === start && w.stageId === stageId) ?? null;
     /* سياق المرحلة: موضع كل يوم + حمل تسلسل الحصص قبل هذا الأسبوع */
     const positions = cyclePositions({
       stageStartIso: stageStart,
@@ -297,12 +336,16 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
       catalog,
       stageIndex,
       weekStart: start,
+      stageStartIso: stageStart,
       nonSchoolDays,
       cycleDayByDay,
       cyclePosByDay,
       sessionCarry,
       sessionWeekBase,
     });
+    if (newWeek.days.length === 0) {
+      ws.push("لا توجد أيام دراسية لهذا الأسبوع ضمن المرحلة المختارة — تحقق من تاريخ بداية المرحلة.");
+    }
     /* نهاية المرحلة: 6 أسابيع × 6 أيام = 36 يومًا دراسيًا */
     if (Object.values(positions).some((p) => p.n > 36)) {
       ws.push("انتهت المرحلة: تجاوزت 36 يومًا دراسيًا — بدّل المرحلة من القائمة أعلى الصفحة.");
@@ -312,7 +355,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     setWeekStart(start);
     saveWeek(merged.week, ws);
     return { preserved: merged.preservedLessons };
-  }, [timetable, catalog, stageIndex, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
+  }, [timetable, catalog, stageIndex, stageId, stageStart, weekStart, workspace.weeks, saveWeek, nonSchoolDays, calendar]);
 
   /** تعديل حصة داخل الأسبوع المحفوظ + وسم edited=true */
   const updateLesson = useCallback(
@@ -320,7 +363,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
       update((ws) => ({
         ...ws,
         weeks: ws.weeks.map((w) =>
-          w.id !== weekStart
+          w.id !== weekStart || w.stageId !== stageId
             ? w
             : {
                 ...w,
@@ -346,7 +389,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
         ),
       }));
     },
-    [update, weekStart]
+    [update, weekStart, stageId]
   );
 
   /** تخطي/إلغاء تخطي يوم من الأسبوع المحفوظ */
@@ -355,7 +398,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
       update((ws) => ({
         ...ws,
         weeks: ws.weeks.map((w) =>
-          w.id !== weekStart
+          w.id !== weekStart || w.stageId !== stageId
             ? w
             : {
                 ...w,
@@ -364,7 +407,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
         ),
       }));
     },
-    [update, weekStart]
+    [update, weekStart, stageId]
   );
 
   /** اختيار يوم البداية: أي تاريخ يُسحب تلقائياً إلى اثنين أسبوعه */
@@ -455,6 +498,7 @@ export function useWeekMemo(catalog: Catalog): UseWeekMemoResult {
     setStageIndex,
     stageStart,
     setStageStart,
+    stageStartStale,
     generate,
     regenerate,
     updateLesson,

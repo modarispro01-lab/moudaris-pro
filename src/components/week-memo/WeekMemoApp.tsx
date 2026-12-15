@@ -150,7 +150,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
             <option key={i} value={i}>المرحلة {i + 2}</option>
           ))}
         </select>
-        <label>
+        <label title="يمكن اختيار أي يوم كبداية للمرحلة (مثلاً الخميس 17 دجنبر) وليس الاثنين فقط">
           بداية المرحلة{" "}
           <input
             type="date"
@@ -197,6 +197,14 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
         onAdd={wm.addHoliday}
         onRemove={wm.removeHoliday}
       />
+
+      {/* ===== تنبيه: المذكرة المحفوظة لا تعكس تاريخ بداية المرحلة الحالي ===== */}
+      {wm.stageStartStale ? (
+        <div className="wm-stale">
+          <span>تاريخ بداية المرحلة تغيّر — المذكرة المعروضة لم تُحدَّث بعد.</span>
+          <button type="button" onClick={runRegenerate}>أعد التوليد لتطبيق التاريخ</button>
+        </div>
+      ) : null}
 
       {/* ===== تنبيه: المذكرة المحفوظة لا تعكس العطل الحالية ===== */}
       {staleHolidays ? (

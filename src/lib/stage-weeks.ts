@@ -55,10 +55,16 @@ export function buildStageWeeks(input: StageWeeksInput): StageWeeksResult {
   const weeks: WeekDoc[] = [];
   let generated = 0;
   let days = 0;
-  const start = mondayOfIso(input.stageStartIso);
-  if (!start) return { weeks, generated, days, complete: false };
+  /* تاريخ بداية المرحلة قد يكون وسط الأسبوع (خميس مثلاً) — نحافظ عليه كما هو */
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(input.stageStartIso)
+    ? input.stageStartIso
+    : mondayOfIso(input.stageStartIso);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) {
+    return { weeks, generated, days, complete: false };
+  }
+  const stageId = "stage-" + (input.stageIndex + 1);
 
-  let cursor = start;
+  let cursor = mondayOfIso(start);
   for (let guard = 0; guard < maxWeeks && days < maxDays; guard++) {
     const positions = cyclePositions({
       stageStartIso: start,
@@ -67,20 +73,27 @@ export function buildStageWeeks(input: StageWeeksInput): StageWeeksResult {
       dayOrder: DAY_ORDER,
     });
     const entries = Object.entries(positions);
-    /* أسبوع عطلة كاملة: لا مواضع — يُتخطى بلا إضافة */
+    /* أسبوع عطلة كاملة أو قبل بداية المرحلة: لا مواضع — يُتخطى بلا إضافة */
     if (entries.length > 0) {
       const inStage = entries.filter(([, p]) => p.n <= maxDays);
       if (inStage.length > 0) {
         days += inStage.length;
-        const saved = input.savedWeeks.find((w) => w.id === cursor);
+        const saved = input.savedWeeks.find(
+          (w) => w.id === cursor && w.stageId === stageId
+        );
         if (saved) {
-          weeks.push({
-            ...saved,
-            days: saved.days.filter((d) => {
+          const savedDays = saved.days
+            .filter((d) => {
+              /* استبعاد أيام ما قبل بداية المرحلة أو ما بعد نهايتها */
+              if (d.date < start) return false;
               const p = positions[d.dayId];
               return !p || p.n <= maxDays;
-            }),
-          });
+            })
+            .map((d) => {
+              const p = positions[d.dayId];
+              return p ? { ...d, cycleDay: p.day, weekNumber: p.week } : d;
+            });
+          weeks.push({ ...saved, days: savedDays });
         } else {
           const cycleDayByDay: Record<string, number> = {};
           const cyclePosByDay: Record<string, { week: number; day: number }> = {};
@@ -107,6 +120,7 @@ export function buildStageWeeks(input: StageWeeksInput): StageWeeksResult {
             catalog: input.catalog,
             stageIndex: input.stageIndex,
             weekStart: cursor,
+            stageStartIso: start,
             nonSchoolDays: buildNonSchoolDays(input.calendar, cursor),
             cycleDayByDay,
             cyclePosByDay,
