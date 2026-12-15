@@ -33,6 +33,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   const wm = useWeekMemo(catalog);
   const [warningsOpen, setWarningsOpen] = useState(false);
   const [regenAsk, setRegenAsk] = useState(false);
+  const [regenMsg, setRegenMsg] = useState<string | null>(null);
 
   /* طباعة المرحلة كاملة: الأسابيع المعروضة للطباعة (null = الأسبوع الحالي) */
   const [printWeeks, setPrintWeeks] = useState<WeekDoc[] | null>(null);
@@ -40,6 +41,24 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   /* بوابة الطباعة: تُصيَّر الورقة داخل body مباشرة — القاعدة العامة تُخفي كل body > * */
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+
+  /* إعادة التوليد مع إبقاء التعديلات اليدوية وإظهار نتيجة العملية */
+  const runRegenerate = () => {
+    const res = wm.regenerate();
+    setRegenAsk(false);
+    setRegenMsg(
+      res.preserved > 0
+        ? `تمت إعادة التوليد مع الحفاظ على ${res.preserved} حصة معدّلة يدوياً.`
+        : "تمت إعادة التوليد من التوزيع الرسمي."
+    );
+  };
+
+  /* إخفاء رسالة إعادة التوليد تلقائياً بعد خمس ثوانٍ */
+  useEffect(() => {
+    if (!regenMsg) return;
+    const timer = window.setTimeout(() => setRegenMsg(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [regenMsg]);
 
   /* اسم المادة لكل معرّف — مشتق من استعمال الزمن */
   const subjectNames = useMemo(() => {
@@ -144,7 +163,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
         {wm.week ? (
           regenAsk ? (
             <>
-              <button type="button" className="wm-primary" onClick={() => { wm.regenerate(); setRegenAsk(false); }}>
+              <button type="button" className="wm-primary" onClick={runRegenerate}>
                 تأكيد إعادة التوليد
               </button>
               <button type="button" onClick={() => setRegenAsk(false)}>إلغاء</button>
@@ -165,6 +184,11 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
         <span className="wm-count">الأسابيع المحفوظة: {wm.savedWeeks}</span>
       </div>
 
+      {/* ===== نتيجة إعادة التوليد ===== */}
+      {regenMsg ? (
+        <div className="wm-stale wm-ok">{regenMsg}</div>
+      ) : null}
+
       {/* ===== لائحة العطل ===== */}
       <HolidayPanel
         calendar={wm.calendar}
@@ -178,7 +202,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
       {staleHolidays ? (
         <div className="wm-stale">
           <span>العطل تغيّرت — المذكرة المعروضة لا تعكسها.</span>
-          <button type="button" onClick={() => wm.regenerate()}>أعد التوليد لتطبيقها</button>
+          <button type="button" onClick={runRegenerate}>أعد التوليد لتطبيقها</button>
         </div>
       ) : null}
 
