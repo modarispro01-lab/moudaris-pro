@@ -177,6 +177,133 @@
 }
 .wm-field textarea { resize: vertical; min-height: 44px; }
 
+/* ============================ الخريطة الذهنية للمدرسة الرائدة (الرياضيات) ============================ */
+.wm-raida {
+  margin-top: 10px;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+.wm-raida > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(
+    270deg,
+    color-mix(in oklab, #e8860c 10%, var(--surface, #fff)),
+    var(--surface, #fff) 65%
+  );
+}
+.wm-raida > summary::-webkit-details-marker { display: none; }
+.wm-raida > summary:hover {
+  background: color-mix(in oklab, #e8860c 8%, var(--surface, #fff));
+}
+.wm-raida-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary, #173a5e);
+}
+.wm-raida-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2, #475569);
+}
+.wm-raida-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: color-mix(in oklab, #b45309 82%, var(--text, #172033));
+  background: color-mix(in oklab, #e8860c 13%, var(--surface, #fff));
+  border: 1px solid color-mix(in oklab, #e8860c 38%, transparent);
+  white-space: nowrap;
+}
+.wm-raida-toggle {
+  margin-inline-start: auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: #d97706;
+  border-radius: 8px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.wm-raida-toggle::after { content: "عرض الخريطة"; }
+.wm-raida[open] .wm-raida-toggle::after { content: "إخفاء الخريطة"; }
+.wm-raida-body {
+  padding: 10px 12px 12px;
+  border-top: 1px dashed var(--border, #e2e8f0);
+  background: var(--surface-2, #f8fafc);
+}
+.wm-raida-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1190.55 / 841.89;
+  object-fit: contain;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 8px;
+  background: #fdf8ec;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+}
+.wm-raida-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+}
+.wm-raida-source { margin-inline-end: auto; }
+.wm-raida-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wm-raida-link,
+.wm-raida-print {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 8px;
+  padding: 5px 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.wm-raida-link {
+  color: var(--primary, #173a5e);
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface, #fff);
+}
+.wm-raida-link:hover { border-color: var(--primary, #173a5e); }
+.wm-raida-print {
+  color: var(--on-primary, #fff);
+  border: 1px solid var(--primary, #173a5e);
+  background: var(--primary, #173a5e);
+}
+.wm-raida-print:hover { opacity: 0.92; }
+/* بوابة طباعة الخرائط: مخفية على الشاشة ولا تظهر إلا عند الطباعة */
+.wm-raida-print-root { display: none; }
+.wm-raida-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-style: dashed;
+  background: var(--surface-2, #f8fafc);
+}
+.wm-raida-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+}
+
 /* ============================ الطباعة ============================ */
 @media screen {
   .wm-print { display: none; }
@@ -514,6 +641,56 @@
   }
 
   @page { size: A4 portrait; margin: 0; }
+  @page wm-map-landscape { size: A4 landscape; margin: 0; }
+
+  /* ===== طباعة الخرائط الذهنية: A4 أفقية — صفحة لكل خريطة ===== */
+  html body > .wm-raida-print-root {
+    display: block !important;
+    position: static !important;
+    page: wm-map-landscape;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    background: #fff !important;
+  }
+  .wm-raida-print-page {
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    background: #fff;
+    page-break-after: always;
+    break-after: page;
+  }
+  .wm-raida-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .wm-raida-print-page img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  /* عند طباعة الخريطة فقط: إخفاء كل الصفحة (بما فيها ورقة طباعة الأسبوع) */
+  html:has(.wm-raida-print-root) body > *:not(.wm-raida-print-root) {
+    display: none !important;
+  }
+  html:has(.wm-raida-print-root),
+  html:has(.wm-raida-print-root) body {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
 
   /* الألوان الأصلية للقالب الرسمي تُطبع كما هي (الشعار الأزرق والذهبي والعنوان الكحلي) */
   .wm-print,
