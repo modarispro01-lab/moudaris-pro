@@ -6,8 +6,7 @@
    ============================================================ */
 
 import { useState } from "react";
-import type { LessonDoc, MindMapBranch, MindMapDoc } from "@/components/workspace/types";
-import { defaultBranches, withStageBranches } from "@/lib/mind-map";
+import type { LessonDoc } from "@/components/workspace/types";
 import { findRaidaMindMap } from "@/lib/raida-mind-maps";
 import RaidaPrintPortal from "./RaidaPrintPortal";
 
@@ -21,10 +20,6 @@ export interface WeekLessonCardProps {
   weekNumber: number;
   /** إرسال التعديل للأعلى — يُحفظ فوراً في مساحة العمل */
   onChange: (patch: Partial<LessonDoc>) => void;
-  /** خريطة الحصة المحفوظة (مستقلة عن الأسبوع) */
-  mindMap?: MindMapDoc;
-  /** حفظ فروع الخريطة فوراً */
-  onMindMapChange: (branches: MindMapBranch[]) => void;
 }
 
 /** حقل نصي مضبوط موحّد */
@@ -57,16 +52,8 @@ export default function WeekLessonCard({
   stageIndex,
   weekNumber,
   onChange,
-  mindMap,
-  onMindMapChange,
 }: WeekLessonCardProps) {
-  /* الفروع: المحفوظة إن وُجدت، وإلا مشتقة من حقول الحصة */
-  /* الخريطة المحفوظة تبقى كما هي، ونضيف لها فروع المراحل إن كانت قديمة */
-  const branches = mindMap?.branches?.length
-    ? withStageBranches(mindMap.branches, lesson)
-    : defaultBranches(lesson);
-
-  /* الخطاطة الرسمية للمدرسة الرائدة (الرياضيات — المرحلتان الثانية والثالثة) */
+  /* الخطاطة الرسمية للمدرسة الرائدة (المواد الأربعة — المرحلتان الثانية والثالثة) */
   const raidaMap = findRaidaMindMap({
     subjectCode: lesson.subjectCode,
     subjectName,
@@ -227,30 +214,6 @@ export default function WeekLessonCard({
           </span>
         </div>
       ) : null}
-
-      {/* ===== فروع الخريطة الذهنية القابلة للتحرير ===== */}
-      <details className="wm-mm">
-        <summary>فروع الخريطة الذهنية القابلة للتحرير ({branches.length} فروع)</summary>
-        <div className="wm-mm-center">{lesson.topic || "بدون موضوع"}</div>
-        <div className="wm-mm-grid">
-          {branches.map((b) => (
-            <div className="wm-mm-node" key={b.id}>
-              <span className="wm-mm-label">{b.label}</span>
-              <textarea
-                value={b.text}
-                rows={3}
-                onChange={(e) =>
-                  onMindMapChange(
-                    branches.map((x) =>
-                      x.id === b.id ? { ...x, text: e.target.value } : x
-                    )
-                  )
-                }
-              />
-            </div>
-          ))}
-        </div>
-      </details>
 
       {/* ===== طباعة خريطة هذه الحصة (A4 أفقية) ===== */}
       <RaidaPrintPortal

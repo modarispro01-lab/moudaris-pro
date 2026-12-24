@@ -14,7 +14,6 @@ import WeekPrintSheet from "./WeekPrintSheet";
 import HolidayPanel from "./HolidayPanel";
 import RaidaPrintPortal from "./RaidaPrintPortal";
 import type { RaidaPrintPage } from "./RaidaPrintPortal";
-import { mindMapKey } from "@/lib/mind-map";
 import { findRaidaMindMap } from "@/lib/raida-mind-maps";
 import type { WeekDoc } from "@/components/workspace/types";
 import { createPortal } from "react-dom";
@@ -348,10 +347,6 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
                       subjectName={subjectNames[lesson.subjectId] || ""}
                       stageIndex={wm.stageIndex}
                       weekNumber={lesson.contentWeek ?? weekNo}
-                      mindMap={wm.mindMapFor(mindMapKey(day.date, lesson))}
-                      onMindMapChange={(branches) =>
-                        wm.setMindMap(mindMapKey(day.date, lesson), branches)
-                      }
                       onChange={(patch) => wm.updateLesson(lesson.id, patch)}
                     />
                   ))
