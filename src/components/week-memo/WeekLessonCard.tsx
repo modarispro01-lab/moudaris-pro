@@ -7,11 +7,16 @@
 
 import type { LessonDoc, MindMapBranch, MindMapDoc } from "@/components/workspace/types";
 import { defaultBranches, withStageBranches } from "@/lib/mind-map";
+import { findRaidaMindMap } from "@/lib/raida-mind-maps";
 
 export interface WeekLessonCardProps {
   lesson: LessonDoc;
   /** اسم المادة مشتقاً من استعمال الزمن (state.subjects) */
   subjectName: string;
+  /** ترتيب المرحلة المعروض في المذكرة: 0 = المرحلة الثانية */
+  stageIndex: number;
+  /** أسبوع محتوى الحصة (1..6) — يطابق أسبوع التوزيع الرسمي */
+  weekNumber: number;
   /** إرسال التعديل للأعلى — يُحفظ فوراً في مساحة العمل */
   onChange: (patch: Partial<LessonDoc>) => void;
   /** خريطة الحصة المحفوظة (مستقلة عن الأسبوع) */
@@ -47,6 +52,8 @@ function Field({
 export default function WeekLessonCard({
   lesson,
   subjectName,
+  stageIndex,
+  weekNumber,
   onChange,
   mindMap,
   onMindMapChange,
@@ -56,6 +63,17 @@ export default function WeekLessonCard({
   const branches = mindMap?.branches?.length
     ? withStageBranches(mindMap.branches, lesson)
     : defaultBranches(lesson);
+
+  /* الخطاطة الرسمية للمدرسة الرائدة (الرياضيات — المرحلتان الثانية والثالثة) */
+  const raidaMap = findRaidaMindMap({
+    subjectCode: lesson.subjectCode,
+    subjectName,
+    stageIndex,
+    levelNumber: lesson.levelNumber,
+    levelLabel: lesson.levelLabel,
+    weekNumber,
+    sessionNumber: lesson.sessionNumber,
+  });
 
   return (
     <article className="wm-card">
@@ -149,9 +167,58 @@ export default function WeekLessonCard({
         </div>
       </div>
 
-      {/* ===== الخريطة الذهنية للحصة ===== */}
+      {/* ===== الخريطة الذهنية الرسمية للمدرسة الرائدة (الرياضيات) ===== */}
+      {raidaMap?.status === "found" ? (
+        <details className="wm-raida">
+          <summary>
+            <span className="wm-raida-title">الخريطة الذهنية للحصة</span>
+            <span className="wm-raida-meta">
+              {raidaMap.levelLabel} · الحصة {raidaMap.sessionNumber} · {raidaMap.weekLabel} · {raidaMap.stageLabel}
+            </span>
+            <span className="wm-raida-tag">المدرسة الرائدة</span>
+            <span className="wm-raida-toggle" aria-hidden="true" />
+          </summary>
+          <div className="wm-raida-body">
+            <img
+              className="wm-raida-img"
+              src={raidaMap.src}
+              alt={raidaMap.alt}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="wm-raida-foot">
+              <span className="wm-raida-source">
+                {raidaMap.alt}
+              </span>
+              <a
+                className="wm-raida-link"
+                href={raidaMap.src}
+                target="_blank"
+                rel="noreferrer"
+              >
+                فتح بحجم كامل
+              </a>
+            </div>
+          </div>
+        </details>
+      ) : raidaMap?.status === "missing" ? (
+        <div className="wm-raida wm-raida-missing">
+          <span className="wm-raida-title">الخريطة الذهنية للحصة</span>
+          <span className="wm-raida-meta">
+            {raidaMap.levelLabel} · الحصة {raidaMap.sessionNumber} · {raidaMap.weekLabel} · {raidaMap.stageLabel}
+          </span>
+          <span className="wm-raida-tag">المدرسة الرائدة</span>
+          <span className="wm-raida-note">
+            {raidaMap.reason === "notice"
+              ? "هذه الحصة موثقة كتنبيه مصدر في الملف الرسمي — لا تتوفر لها خطاطة بعد."
+              : "الخطاطة الذهنية لهذه الحصة غير متوفرة في الملفات الرسمية بعد."}
+          </span>
+        </div>
+      ) : null}
+
+      {/* ===== فروع الخريطة الذهنية القابلة للتحرير ===== */}
       <details className="wm-mm">
-        <summary>الخريطة الذهنية ({branches.length} فروع)</summary>
+        <summary>فروع الخريطة الذهنية القابلة للتحرير ({branches.length} فروع)</summary>
         <div className="wm-mm-center">{lesson.topic || "بدون موضوع"}</div>
         <div className="wm-mm-grid">
           {branches.map((b) => (

@@ -333,6 +333,8 @@ function buildLesson(
     groupLabel: session.group ?? "",
     sessionNumber,
     sessionOrdinal: session.sessionOrdinal,
+    /* أسبوع التوزيع الفعلي الذي أُخذت منه هذه الحصة (قد يختلف عن أسبوع اليوم الدراسي) */
+    contentWeek: week?.weekNumber ?? contentWeek,
     component,
     componentAxis: axisSubject ? axis : "",
     topic: sourceDay?.content.topic_ar ?? "",

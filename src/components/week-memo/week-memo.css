@@ -177,6 +177,119 @@
 }
 .wm-field textarea { resize: vertical; min-height: 44px; }
 
+/* ============================ الخريطة الذهنية للمدرسة الرائدة (الرياضيات) ============================ */
+.wm-raida {
+  margin-top: 10px;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+.wm-raida > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(
+    270deg,
+    color-mix(in oklab, #e8860c 10%, var(--surface, #fff)),
+    var(--surface, #fff) 65%
+  );
+}
+.wm-raida > summary::-webkit-details-marker { display: none; }
+.wm-raida > summary:hover {
+  background: color-mix(in oklab, #e8860c 8%, var(--surface, #fff));
+}
+.wm-raida-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary, #173a5e);
+}
+.wm-raida-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2, #475569);
+}
+.wm-raida-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: color-mix(in oklab, #b45309 82%, var(--text, #172033));
+  background: color-mix(in oklab, #e8860c 13%, var(--surface, #fff));
+  border: 1px solid color-mix(in oklab, #e8860c 38%, transparent);
+  white-space: nowrap;
+}
+.wm-raida-toggle {
+  margin-inline-start: auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: #d97706;
+  border-radius: 8px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.wm-raida-toggle::after { content: "عرض الخريطة"; }
+.wm-raida[open] .wm-raida-toggle::after { content: "إخفاء الخريطة"; }
+.wm-raida-body {
+  padding: 10px 12px 12px;
+  border-top: 1px dashed var(--border, #e2e8f0);
+  background: var(--surface-2, #f8fafc);
+}
+.wm-raida-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1190.55 / 841.89;
+  object-fit: contain;
+  border: 1px solid var(--border, #d7e0ea);
+  border-radius: 8px;
+  background: #fdf8ec;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+}
+.wm-raida-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+}
+.wm-raida-source { margin-inline-end: auto; }
+.wm-raida-link {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary, #173a5e);
+  text-decoration: none;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: var(--surface, #fff);
+  white-space: nowrap;
+}
+.wm-raida-link:hover { border-color: var(--primary, #173a5e); }
+.wm-raida-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-style: dashed;
+  background: var(--surface-2, #f8fafc);
+}
+.wm-raida-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+}
+
 /* ============================ الطباعة ============================ */
 @media screen {
   .wm-print { display: none; }

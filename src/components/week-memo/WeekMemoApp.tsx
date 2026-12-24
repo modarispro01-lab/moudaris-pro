@@ -298,6 +298,8 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
                       key={lesson.id}
                       lesson={lesson}
                       subjectName={subjectNames[lesson.subjectId] || ""}
+                      stageIndex={wm.stageIndex}
+                      weekNumber={lesson.contentWeek ?? weekNo}
                       mindMap={wm.mindMapFor(mindMapKey(day.date, lesson))}
                       onMindMapChange={(branches) =>
                         wm.setMindMap(mindMapKey(day.date, lesson), branches)
