@@ -5,9 +5,11 @@
    بلا زر حفظ، وبلا زر تخطٍ (التخطي على مستوى اليوم).
    ============================================================ */
 
+import { useState } from "react";
 import type { LessonDoc, MindMapBranch, MindMapDoc } from "@/components/workspace/types";
 import { defaultBranches, withStageBranches } from "@/lib/mind-map";
 import { findRaidaMindMap } from "@/lib/raida-mind-maps";
+import RaidaPrintPortal from "./RaidaPrintPortal";
 
 export interface WeekLessonCardProps {
   lesson: LessonDoc;
@@ -74,6 +76,7 @@ export default function WeekLessonCard({
     weekNumber,
     sessionNumber: lesson.sessionNumber,
   });
+  const [printMapOpen, setPrintMapOpen] = useState(false);
 
   return (
     <article className="wm-card">
@@ -190,14 +193,23 @@ export default function WeekLessonCard({
               <span className="wm-raida-source">
                 {raidaMap.alt}
               </span>
-              <a
-                className="wm-raida-link"
-                href={raidaMap.src}
-                target="_blank"
-                rel="noreferrer"
-              >
-                فتح بحجم كامل
-              </a>
+              <div className="wm-raida-actions">
+                <button
+                  type="button"
+                  className="wm-raida-print"
+                  onClick={() => setPrintMapOpen(true)}
+                >
+                  طباعة الخريطة
+                </button>
+                <a
+                  className="wm-raida-link"
+                  href={raidaMap.src}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  فتح بحجم كامل
+                </a>
+              </div>
             </div>
           </div>
         </details>
@@ -239,6 +251,16 @@ export default function WeekLessonCard({
           ))}
         </div>
       </details>
+
+      {/* ===== طباعة خريطة هذه الحصة (A4 أفقية) ===== */}
+      <RaidaPrintPortal
+        pages={
+          printMapOpen && raidaMap?.status === "found"
+            ? [{ key: raidaMap.src, src: raidaMap.src, alt: raidaMap.alt }]
+            : null
+        }
+        onDone={() => setPrintMapOpen(false)}
+      />
     </article>
   );
 }

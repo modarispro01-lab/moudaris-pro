@@ -91,7 +91,7 @@ export interface LessonDoc {
   groupLabel: string;
   sessionNumber: number;
   sessionOrdinal: number;
-  /** الأسبوع التربوي للمحتوى الذي بُنيت منه الحصة (1..6) — يطابق أسبوع التوزيع */
+  /** موضع الأسبوع داخل المرحلة (1..6) الذي بُنيت منه الحصة — يطابق أسبوع الخطاطة */
   contentWeek?: number;
   component: string;
   /** محور المكوّن (مثل «الإنسان والصحة والتغذية») للمواد التي تُعرض باسمها ثم محورها */

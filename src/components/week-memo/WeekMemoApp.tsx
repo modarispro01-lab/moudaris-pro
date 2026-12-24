@@ -12,7 +12,10 @@ import { useWeekMemo } from "./useWeekMemo";
 import WeekLessonCard from "./WeekLessonCard";
 import WeekPrintSheet from "./WeekPrintSheet";
 import HolidayPanel from "./HolidayPanel";
+import RaidaPrintPortal from "./RaidaPrintPortal";
+import type { RaidaPrintPage } from "./RaidaPrintPortal";
 import { mindMapKey } from "@/lib/mind-map";
+import { findRaidaMindMap } from "@/lib/raida-mind-maps";
 import type { WeekDoc } from "@/components/workspace/types";
 import { createPortal } from "react-dom";
 
@@ -37,6 +40,9 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
 
   /* طباعة المرحلة كاملة: الأسابيع المعروضة للطباعة (null = الأسبوع الحالي) */
   const [printWeeks, setPrintWeeks] = useState<WeekDoc[] | null>(null);
+
+  /* طباعة الخرائط الذهنية الرسمية لحصص الأسبوع (صفحة أفقية لكل خريطة) */
+  const [raidaPrintPages, setRaidaPrintPages] = useState<RaidaPrintPage[] | null>(null);
 
   /* بوابة الطباعة: تُصيَّر الورقة داخل body مباشرة — القاعدة العامة تُخفي كل body > * */
   const [mounted, setMounted] = useState(false);
@@ -89,6 +95,40 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
       if (!ok) return;
     }
     setPrintWeeks(res.weeks);
+  };
+
+  /* طباعة كل الخرائط الذهنية المتوفرة لحصص الأسبوع المعروض */
+  const printWeekMindMaps = () => {
+    if (!wm.week) {
+      window.alert("لا توجد مذكرة محفوظة لهذا الأسبوع.");
+      return;
+    }
+    const pages: RaidaPrintPage[] = [];
+    const seen = new Set<string>();
+    for (const day of wm.week.days) {
+      if (day.skip) continue;
+      const dayWeek = day.weekNumber ?? wm.week.weekNumber ?? 1;
+      for (const lesson of day.lessons) {
+        const map = findRaidaMindMap({
+          subjectCode: lesson.subjectCode,
+          subjectName: subjectNames[lesson.subjectId] || "",
+          stageIndex: wm.stageIndex,
+          levelNumber: lesson.levelNumber,
+          levelLabel: lesson.levelLabel,
+          weekNumber: lesson.contentWeek ?? dayWeek,
+          sessionNumber: lesson.sessionNumber,
+        });
+        if (map?.status === "found" && !seen.has(map.src)) {
+          seen.add(map.src);
+          pages.push({ key: map.src, src: map.src, alt: map.alt });
+        }
+      }
+    }
+    if (pages.length === 0) {
+      window.alert("لا توجد خرائط ذهنية متاحة لحصص هذا الأسبوع.");
+      return;
+    }
+    setRaidaPrintPages(pages);
   };
 
   /* بعد رسم الأسابيع نفتح نافذة الطباعة، ثم نرجع لطباعة الأسبوع */
@@ -180,6 +220,14 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
         <button type="button" onClick={() => window.print()}>طباعة الأسبوع</button>
         <button type="button" disabled={!wm.timetable} onClick={printStage}>
           طباعة المرحلة كاملة
+        </button>
+        <button
+          type="button"
+          disabled={!wm.week}
+          onClick={printWeekMindMaps}
+          title="طباعة الخرائط الذهنية المتوفرة لحصص هذا الأسبوع — صفحة A4 أفقية لكل خريطة"
+        >
+          طباعة خرائط الأسبوع
         </button>
         <span className="wm-count">الأسابيع المحفوظة: {wm.savedWeeks}</span>
       </div>
@@ -331,6 +379,12 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
             document.body,
           )
         : null}
+
+      {/* ===== طباعة الخرائط الذهنية الرسمية (A4 أفقية) ===== */}
+      <RaidaPrintPortal
+        pages={raidaPrintPages}
+        onDone={() => setRaidaPrintPages(null)}
+      />
     </div>
   );
 }

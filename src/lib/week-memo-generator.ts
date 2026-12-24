@@ -318,6 +318,11 @@ function buildLesson(
     level?.subject_ar || group?.name_ar || session.subjectName || session.subjectId || "";
   const axis = sourceDay?.component || (stage?.theme_ar ?? "") || "";
   const component = axisSubject ? subjectName : axis || subjectName;
+  /* موضع الأسبوع داخل المرحلة (1..6) — بعض المواد ترقّم أسابيعها بشكل متصل (7..12) */
+  const weekPosition =
+    stage && week
+      ? stage.weeks.findIndex((w) => w.weekNumber === week.weekNumber) + 1
+      : 0;
 
   return {
     id: "L-" + date + "-" + session.periodId + "-" + lessonIndex,
@@ -333,8 +338,8 @@ function buildLesson(
     groupLabel: session.group ?? "",
     sessionNumber,
     sessionOrdinal: session.sessionOrdinal,
-    /* أسبوع التوزيع الفعلي الذي أُخذت منه هذه الحصة (قد يختلف عن أسبوع اليوم الدراسي) */
-    contentWeek: week?.weekNumber ?? contentWeek,
+    /* موضع أسبوع التوزيع داخل المرحلة (1..6) الذي أُخذت منه هذه الحصة */
+    contentWeek: weekPosition > 0 ? weekPosition : Math.min(6, Math.max(1, contentWeek)),
     component,
     componentAxis: axisSubject ? axis : "",
     topic: sourceDay?.content.topic_ar ?? "",
