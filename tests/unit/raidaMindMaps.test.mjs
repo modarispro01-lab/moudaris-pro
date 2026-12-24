@@ -7,7 +7,10 @@ import test from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 
-import { findRaidaMindMap } from "../../src/lib/raida-mind-maps.ts";
+import {
+  findRaidaMindMap,
+  collectRaidaMapsFromWeeks,
+} from "../../src/lib/raida-mind-maps.ts";
 import mathData from "../../src/data/mind-maps/riyadiyat.ts";
 import arabicData from "../../src/data/mind-maps/arabic.ts";
 import frenchData from "../../src/data/mind-maps/french.ts";
@@ -135,6 +138,74 @@ test("8: المواد الأخرى والمراحل خارج النطاق لا �
 test("9: الأسابيع القديمة بلا subjectCode تُعرَّف من الاسم", () => {
   const res = findRaidaMindMap({ ...withSubject(null, "الرياضيات") });
   assert.ok(res && res.status === "found");
+});
+
+test("11: تجميع خرائط أسبوع/مرحلة للطباعة يحافظ على الترتيب ويزيل التكرار", () => {
+  const lesson = (patch) => ({
+    subjectId: "math",
+    subjectCode: "math",
+    levelNumber: 1,
+    levelLabel: "المستوى الأول",
+    sessionNumber: 1,
+    contentWeek: 1,
+    ...patch,
+  });
+  const week = (weekNumber, days) => ({
+    id: `w-${weekNumber}`,
+    weekNumber,
+    days,
+  });
+  const weeks = [
+    week(1, [
+      {
+        date: "2026-12-21",
+        dayId: "mon",
+        weekNumber: 1,
+        lessons: [
+          lesson({}),
+          lesson({ subjectId: "ar", subjectCode: "arabic", sessionNumber: 2 }),
+          /* حصة غير منشورة: يجب تجاهلها */
+          lesson({ subjectId: "sci", subjectCode: "science", sessionNumber: 1, contentWeek: 6 }),
+        ],
+      },
+      {
+        date: "2026-12-22",
+        dayId: "tue",
+        weekNumber: 1,
+        skip: { kind: "weekend" },
+        lessons: [lesson({ subjectId: "fr", subjectCode: "french", sessionNumber: 3 })],
+      },
+    ]),
+    week(2, [
+      {
+        date: "2026-12-28",
+        dayId: "mon",
+        weekNumber: 2,
+        lessons: [
+          lesson({ contentWeek: 2 }),
+          /* تكرار لنفس خريطة الأسبوع الأول: لا يُضاف مرتين */
+          lesson({ subjectId: "ar", subjectCode: "arabic", sessionNumber: 2, contentWeek: 1 }),
+        ],
+      },
+    ]),
+  ];
+  const maps = collectRaidaMapsFromWeeks(weeks, {
+    stageIndex: 0,
+    subjectNames: {
+      math: "الرياضيات",
+      ar: "اللغة العربية",
+      fr: "اللغة الفرنسية",
+      sci: "النشاط العلمي",
+    },
+  });
+  assert.deepEqual(
+    maps.map((m) => m.src),
+    [
+      "/mind-maps/riyadiyat/marhala2/m1/w01-s01.avif",
+      "/mind-maps/arabic/marhala2/m1/w01-s02.avif",
+      "/mind-maps/riyadiyat/marhala2/m1/w02-s01.avif",
+    ]
+  );
 });
 
 test("10: كل صورة في الفهارس الأربعة موجودة فعلاً داخل public", () => {
