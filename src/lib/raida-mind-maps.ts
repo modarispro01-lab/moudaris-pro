@@ -10,6 +10,7 @@ import mathData from "../data/mind-maps/riyadiyat";
 import arabicData from "../data/mind-maps/arabic";
 import frenchData from "../data/mind-maps/french";
 import scienceData from "../data/mind-maps/science";
+import type { WeekDoc } from "@/components/workspace/types";
 
 interface RaidaPack {
   subjectCode: string;
@@ -151,4 +152,45 @@ export function findRaidaMindMap(
     weekLabel,
     sessionNumber: session,
   };
+}
+
+/** خيارات تجميع خرائط أسبوع أو مرحلة كاملة للطباعة */
+export interface CollectRaidaMapsOptions {
+  stageIndex: number;
+  /** اسم كل مادة حسب معرّفها في استعمال الزمن */
+  subjectNames: Record<string, string>;
+}
+
+/**
+ * يجمع الخطاطات الرسمية المتوفرة لحصص أسابيع معيّنة (أسبوع واحد أو المرحلة كاملة)
+ * بترتيب الأيام والحصص، دون تكرار، ويتجاهل الحصص غير المنشورة.
+ */
+export function collectRaidaMapsFromWeeks(
+  weeks: WeekDoc[],
+  opts: CollectRaidaMapsOptions
+): RaidaMindMapFound[] {
+  const maps: RaidaMindMapFound[] = [];
+  const seen = new Set<string>();
+  for (const week of weeks) {
+    for (const day of week.days) {
+      if (day.skip) continue;
+      const dayWeek = day.weekNumber ?? week.weekNumber ?? 1;
+      for (const lesson of day.lessons) {
+        const map = findRaidaMindMap({
+          subjectCode: lesson.subjectCode,
+          subjectName: opts.subjectNames[lesson.subjectId] || "",
+          stageIndex: opts.stageIndex,
+          levelNumber: lesson.levelNumber,
+          levelLabel: lesson.levelLabel,
+          weekNumber: lesson.contentWeek ?? dayWeek,
+          sessionNumber: lesson.sessionNumber,
+        });
+        if (map?.status === "found" && !seen.has(map.src)) {
+          seen.add(map.src);
+          maps.push(map);
+        }
+      }
+    }
+  }
+  return maps;
 }
