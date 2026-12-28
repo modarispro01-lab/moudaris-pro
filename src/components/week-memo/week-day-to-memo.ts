@@ -1,5 +1,12 @@
 import type { DayDoc, LessonDoc, TeacherProfile } from "@/components/workspace/types";
 import type { HolidayNotice, MemoLesson, MemoState } from "@/components/daily-memo/types";
+import {
+  groupLabelInLang,
+  levelLabelInLang,
+  localizeMetaValue,
+  tr,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 
 /** الأسماء الترتيبية لأيام الدراسة */
 const ORDINALS = ["اليوم الأول","اليوم الثاني","اليوم الثالث","اليوم الرابع","اليوم الخامس","اليوم السادس"];
@@ -19,6 +26,8 @@ interface Options {
   dayOrdinal: number;
   /** إشعارات الأيام غير الدراسية المتتالية إن وُجدت */
   nextHolidays?: HolidayNotice[];
+  /** لغة المذكرة المطبوعة: العربية أو الفرنسية */
+  lang?: MemoLanguage;
 }
 
 /** خانتا المكوّن والمحور: مادة ذات محور تُعرض باسمها والمحور أسفلها.
@@ -27,21 +36,24 @@ function componentCells(
   lesson: LessonDoc,
   opts: Options
 ): { component: string; componentAxis: string } {
+  const lang = opts.lang ?? "ar";
+  const localize = (value: string) => (lang === "fr" ? localizeMetaValue(value, lang) : value);
   const isAxisSubject =
     !!lesson.subjectCode && (opts.axisSubjectCodes ?? []).includes(lesson.subjectCode);
   if (!isAxisSubject) {
-    return { component: lesson.component, componentAxis: "" };
+    return { component: localize(lesson.component), componentAxis: "" };
   }
   const storedAxis = (lesson.componentAxis ?? "").trim();
   /* سجل قديم: الحقل غير موجود إطلاقًا → المحور كان في خانة المكوّن */
   const legacyAxis =
-    lesson.componentAxis === undefined ? (lesson.component ?? "").trim() : "";
-  const axis = storedAxis || legacyAxis;
-  const name =
+    lesson.componentAxis === undefined ? localize(lesson.component ?? "") : "";
+  const axis = localize(storedAxis || legacyAxis);
+  const name = localize(
     opts.subjectNames[lesson.subjectId] ||
-    (lesson.component && lesson.component !== axis ? lesson.component : "") ||
-    lesson.subjectCode ||
-    "";
+      (lesson.component && lesson.component !== legacyAxis ? lesson.component : "") ||
+      lesson.subjectCode ||
+      ""
+  );
   return { component: name, componentAxis: axis };
 }
 
@@ -49,11 +61,21 @@ function componentCells(
 export function dayToMemoSheets(day: DayDoc, opts: Options): WeekSheet[] {
   const blocks: Array<"morning" | "afternoon"> = ["morning", "afternoon"];
   const sheets: WeekSheet[] = [];
+  const lang = opts.lang ?? "ar";
+  const isFr = lang === "fr";
   for (const block of blocks) {
     const lessons = day.lessons.filter((l) => l.block === block);
     if (lessons.length === 0) continue;
 
-    const levels = Array.from(new Set(lessons.map((l) => l.levelLabel).filter(Boolean)));
+    const levels = Array.from(
+      new Set(
+        lessons
+          .map((l) =>
+            isFr ? levelLabelInLang(l.levelNumber, l.levelLabel, lang) : l.levelLabel
+          )
+          .filter(Boolean)
+      )
+    );
     const subjects = Array.from(new Set(lessons.map((l) => opts.subjectNames[l.subjectId] || l.subjectCode || "").filter(Boolean)));
     const notes = lessons
       .filter((l) => (l.note ?? "").trim())
@@ -77,8 +99,8 @@ export function dayToMemoSheets(day: DayDoc, opts: Options): WeekSheet[] {
       sourceDayKey: day.dayId,
       breakMinutes: l.breakMinutes,
       levelNumber: l.levelNumber,
-      levelLabel: l.levelLabel,
-      groupLabel: l.groupLabel,
+      levelLabel: isFr ? levelLabelInLang(l.levelNumber, l.levelLabel, lang) : l.levelLabel,
+      groupLabel: isFr ? groupLabelInLang(l.groupLabel, lang) : l.groupLabel,
       sessionNumber: l.sessionNumber,
     }));
 
@@ -92,12 +114,22 @@ export function dayToMemoSheets(day: DayDoc, opts: Options): WeekSheet[] {
         academicYear: opts.profile.academicYear,
         genders: opts.profile.genders,
         level: levels.join(" · "),
-        stage: `المرحلة رقم ${opts.stageIndex + 2}`,
-        subject: subjects.join(" · "),
+        stage: tr(
+          lang,
+          `المرحلة رقم ${opts.stageIndex + 2}`,
+          `Étape ${opts.stageIndex + 2}`
+        ),
+        subject: subjects
+          .map((name) => (isFr ? localizeMetaValue(name, lang) : name))
+          .join(" · "),
         date: day.date,
         unit: "",
-        week: String(opts.weekNumber),
-        day: ORDINALS[opts.dayOrdinal] ?? "",
+        week: tr(lang, String(opts.weekNumber), `Semaine ${opts.weekNumber}`),
+        day: tr(
+          lang,
+          ORDINALS[opts.dayOrdinal] ?? "",
+          `Jour ${opts.dayOrdinal + 1}`
+        ),
         section: "",
         notes,
         period: block,

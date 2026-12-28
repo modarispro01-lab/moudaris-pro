@@ -31,7 +31,6 @@ import {
   cx,
   DEFAULT_GROUP_LABELS,
   durationLabel,
-  fieldLabel,
   formatDuration,
   formatLongDate,
   KIND_LABELS,
@@ -40,6 +39,20 @@ import {
   periodLabel,
   sortedFields,
 } from "./types";
+import {
+  durationLabelInLang,
+  fieldLabelInLang,
+  formatDurationInLang,
+  formatLongDateInLang,
+  groupLabelInLang,
+  lessonCountTextInLang,
+  levelLabelInLang,
+  localizeMetaValue,
+  periodLabelInLang,
+  subjectNameInLang,
+  tr,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 
 interface Props {
   memo: MemoState;
@@ -57,7 +70,34 @@ interface Props {
   onDuplicateLesson: (id: string) => void;
   onMoveLesson: (id: string, direction: -1 | 1) => void;
   onReset: () => void;
+  /** لغة المذكرة: العربية (RTL) أو الفرنسية (LTR) */
+  lang?: MemoLanguage;
 }
+
+/** نصوص إرشادية فرنسية للحقول التي لا تحمل placeholder_fr في القالب */
+const PLACEHOLDERS_FR: Record<string, string> = {
+  institution: "Nom de l'établissement",
+  teacher: "Nom complet",
+  academicYear: "Ex. 2026/2027",
+  unit: "À remplir par l'enseignant(e)",
+  section: "Ex. Classe 1",
+  component: "Composante",
+  session: "Séance 1",
+  rj: "—",
+  topic: "Titre de la leçon ou sujet de la séance",
+  objectives: "À remplir par l'enseignant(e)",
+  stages: "Étapes de la séance",
+  notes: "Observations sur le déroulement ou le suivi",
+};
+
+const KIND_LABELS_FR: Record<string, string> = {
+  lesson: "Leçon",
+  "weekly-review": "Révision hebdomadaire",
+  "stage-review": "Révision de l'étape",
+  "stage-evaluation": "Évaluation de l'étape",
+  "general-review": "Révision générale",
+  empty: "Sans leçon",
+};
 
 const LEVEL_FIELD: TemplateField = {
   key: "level",
@@ -102,16 +142,23 @@ function Label({
   children,
   hint,
   className,
+  lang = "ar",
 }: {
   field?: TemplateField;
   children: ReactNode;
   hint?: string;
   className?: string;
+  lang?: MemoLanguage;
 }) {
+  const text = !field
+    ? ""
+    : lang === "fr"
+      ? field.label_fr || field.label_ar
+      : field.label_ar;
   return (
     <label className={cx("memo-field", className)}>
       <span className="memo-field-label">
-        {field?.label_ar || ""}
+        {text}
         {field?.required ? <b>*</b> : null}
       </span>
       {children}
@@ -124,9 +171,13 @@ function inputFor(
   field: TemplateField,
   value: string,
   onChange: (value: string) => void,
-  className?: string
+  className?: string,
+  lang: MemoLanguage = "ar"
 ) {
-  const placeholder = field.placeholder_ar || "";
+  const placeholder =
+    lang === "fr"
+      ? PLACEHOLDERS_FR[field.key] ?? field.placeholder_ar ?? ""
+      : field.placeholder_ar || "";
   if (field.type === "textarea") {
     return (
       <textarea
@@ -166,6 +217,7 @@ function LessonCard({
   onMove,
   canMoveUp,
   canMoveDown,
+  lang = "ar",
 }: {
   lesson: MemoLesson;
   index: number;
@@ -183,7 +235,10 @@ function LessonCard({
   onMove: (id: string, direction: -1 | 1) => void;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  lang?: MemoLanguage;
 }) {
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
+  const useFr = lang === "fr";
   const timeFrom = template.fields.find((field) => field.key === "timeFrom");
   const timeTo = template.fields.find((field) => field.key === "timeTo");
   const section = template.fields.find((field) => field.key === "section");
@@ -193,7 +248,9 @@ function LessonCard({
   const topic = template.fields.find((field) => field.key === "topic");
   const objectives = template.fields.find((field) => field.key === "objectives");
   const stages = template.fields.find((field) => field.key === "stages");
-  const duration = durationLabel(lesson.timeFrom, lesson.timeTo);
+  const duration = useFr
+    ? durationLabelInLang(lesson.timeFrom, lesson.timeTo, lang)
+    : durationLabel(lesson.timeFrom, lesson.timeTo);
   const breakMinutes = lessonBreakMinutes(lesson);
   const breakActive = breakMinutes > 0;
   const currentSession = lesson.sessionNumber ?? sessionNumber;
@@ -250,37 +307,37 @@ function LessonCard({
           <span>{String(index + 1).padStart(2, "0")}</span>
         </div>
         <div className="memo-lesson-title">
-          <h3>{`الحصة ${currentSession}`}</h3>
+          <h3>{`${t("الحصة", "Séance")} ${currentSession}`}</h3>
           <p>
-            {KIND_LABELS[lesson.kind || "lesson"]}
-            {lesson.sourceLessonNumber ? ` · الدرس ${lesson.sourceLessonNumber}` : ""}
-            {` · السطر ${String(index + 1).padStart(2, "0")}`}
+            {useFr ? KIND_LABELS_FR[lesson.kind || "lesson"] || KIND_LABELS[lesson.kind || "lesson"] : KIND_LABELS[lesson.kind || "lesson"]}
+            {lesson.sourceLessonNumber ? t(` · الدرس ${lesson.sourceLessonNumber}`, ` · Leçon ${lesson.sourceLessonNumber}`) : ""}
+            {t(` · السطر ${String(index + 1).padStart(2, "0")}`, ` · Ligne ${String(index + 1).padStart(2, "0")}`)}
           </p>
         </div>
         {lesson.levelLabel ? (
           <span className="memo-lesson-level-pill">
             <Layers3 className="h-3.5 w-3.5" />
-            {lesson.levelLabel}
-            {lesson.groupLabel ? <b>{lesson.groupLabel}</b> : null}
+            {levelLabelInLang(lesson.levelNumber ?? defaultLevel, lesson.levelLabel, lang)}
+            {lesson.groupLabel ? <b>{groupLabelInLang(lesson.groupLabel, lang)}</b> : null}
           </span>
         ) : null}
         {currentSubject ? (
           <span className="memo-lesson-subject-pill">
-            {currentSubject.name}
+            {subjectNameInLang(currentSubject.code, currentSubject.name, lang)}
           </span>
         ) : null}
         <div className="memo-lesson-actions">
           <span className="memo-period-tag">
             <Clock3 className="h-3.5 w-3.5" />
-            {periodLabel(template, lesson.block)}
+            {periodLabelInLang(template, lesson.block, lang)}
           </span>
           <button
             type="button"
             className="memo-icon-btn"
             onClick={() => onMove(lesson.id, -1)}
             disabled={!canMoveUp}
-            title="تحريك للأعلى"
-            aria-label="تحريك للأعلى"
+            title={t("تحريك للأعلى", "Monter")}
+            aria-label={t("تحريك للأعلى", "Monter")}
           >
             <ArrowUp className="h-4 w-4" />
           </button>
@@ -289,8 +346,8 @@ function LessonCard({
             className="memo-icon-btn"
             onClick={() => onMove(lesson.id, 1)}
             disabled={!canMoveDown}
-            title="تحريك للأسفل"
-            aria-label="تحريك للأسفل"
+            title={t("تحريك للأسفل", "Descendre")}
+            aria-label={t("تحريك للأسفل", "Descendre")}
           >
             <ArrowDown className="h-4 w-4" />
           </button>
@@ -298,8 +355,8 @@ function LessonCard({
             type="button"
             className="memo-icon-btn"
             onClick={() => onDuplicate(lesson.id)}
-            title="نسخ الحصة"
-            aria-label="نسخ الحصة"
+            title={t("نسخ الحصة", "Dupliquer la séance")}
+            aria-label={t("نسخ الحصة", "Dupliquer la séance")}
           >
             <Copy className="h-4 w-4" />
           </button>
@@ -307,8 +364,8 @@ function LessonCard({
             type="button"
             className="memo-icon-btn is-danger"
             onClick={() => onRemove(lesson.id)}
-            title="حذف الحصة"
-            aria-label="حذف الحصة"
+            title={t("حذف الحصة", "Supprimer la séance")}
+            aria-label={t("حذف الحصة", "Supprimer la séance")}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -316,23 +373,24 @@ function LessonCard({
       </header>
 
       <div className="memo-lesson-grid">
-        <Label field={timeFrom}>
-          {inputFor(timeFrom!, lesson.timeFrom, (value) => update({ timeFrom: value }))}
+        <Label field={timeFrom} lang={lang}>
+          {inputFor(timeFrom!, lesson.timeFrom, (value) => update({ timeFrom: value }), undefined, lang)}
         </Label>
-        <Label field={timeTo}>
-          {inputFor(timeTo!, lesson.timeTo, (value) => update({ timeTo: value }))}
+        <Label field={timeTo} lang={lang}>
+          {inputFor(timeTo!, lesson.timeTo, (value) => update({ timeTo: value }), undefined, lang)}
         </Label>
         <div className="memo-duration-box">
           <span>
-            <Clock3 className="h-3.5 w-3.5" /> {fieldLabel(template, "duration", "المدة")}
+            <Clock3 className="h-3.5 w-3.5" /> {fieldLabelInLang(template, "duration", lang, "المدة", "Durée")}
           </span>
           <strong>{duration}</strong>
         </div>
         {multiLevel ? (
           <Label
             field={LEVEL_FIELD}
+            lang={lang}
             className="memo-field-level"
-            hint="يحدّد المستوى الذي تتبعه هذه الحصة."
+            hint={t("يحدّد المستوى الذي تتبعه هذه الحصة.", "Détermine le niveau de cette séance.")}
           >
             <select
               className="memo-input"
@@ -356,7 +414,7 @@ function LessonCard({
             >
               {levelOptions.map((item) => (
                 <option key={item.level} value={item.level}>
-                  {item.label}
+                  {levelLabelInLang(item.level, item.label, lang)}
                 </option>
               ))}
             </select>
@@ -365,7 +423,11 @@ function LessonCard({
         {grouped ? (
           <Label
             field={GROUP_FIELD}
-            hint="اختر الفوج من الأفواج المحدّدة لهذا المستوى في الأعلى."
+            lang={lang}
+            hint={t(
+              "اختر الفوج من الأفواج المحدّدة لهذا المستوى في الأعلى.",
+              "Choisissez le groupe parmi ceux définis pour ce niveau ci-dessus."
+            )}
           >
             <select
               className="memo-input"
@@ -373,11 +435,11 @@ function LessonCard({
               onChange={(event) => update({ groupLabel: event.target.value })}
             >
               {!currentGroup ? (
-                <option value="">— اختر الفوج —</option>
+                <option value="">{t("— اختر الفوج —", "— Choisir le groupe —")}</option>
               ) : null}
               {groupChoices.map((label) => (
                 <option key={label} value={label}>
-                  {label}
+                  {groupLabelInLang(label, lang)}
                 </option>
               ))}
             </select>
@@ -385,11 +447,18 @@ function LessonCard({
         ) : null}
         <Label
           field={SUBJECT_FIELD}
+          lang={lang}
           className="memo-field-subject"
           hint={
             currentSubject
-              ? "مادة هذه الحصة وحدها، ويمكن أن تختلف عن بقية الحصص."
-              : "اختر مادة هذه الحصة لتفعيل حقل المكون."
+              ? t(
+                  "مادة هذه الحصة وحدها، ويمكن أن تختلف عن بقية الحصص.",
+                  "Matière propre à cette séance ; elle peut différer des autres séances."
+                )
+              : t(
+                  "اختر مادة هذه الحصة لتفعيل حقل المكون.",
+                  "Choisissez la matière de cette séance pour activer le champ Composante."
+                )
           }
         >
           <select
@@ -404,28 +473,32 @@ function LessonCard({
               update({ subjectCode: nextCode });
             }}
           >
-            <option value="">— اختر المادة —</option>
+            <option value="">{t("— اختر المادة —", "— Choisir la matière —")}</option>
             {subjectOptions.map((subject) => (
               <option key={subject.code} value={subject.code}>
-                {subject.name}
+                {subjectNameInLang(subject.code, subject.name, lang)}
               </option>
             ))}
           </select>
         </Label>
         <Label
           field={component}
+          lang={lang}
           className={cx(
             "memo-field-component",
             axisSubtitle && "memo-field-component-fixed"
           )}
           hint={
             !currentSubject
-              ? "يتفعّل بعد اختيار المادة."
+              ? t("يتفعّل بعد اختيار المادة.", "S'active après le choix de la matière.")
               : axisSubtitle
-                ? "يظهر اسم المادة في خانة المكون، والمحور أسفله بخط أصغر."
+                ? t(
+                    "يظهر اسم المادة في خانة المكون، والمحور أسفله بخط أصغر.",
+                    "Le nom de la matière apparaît dans la colonne Composante, avec l'axe en dessous en plus petit."
+                  )
                 : hasComponentChoices
-                  ? "اختر المكون من محاور المادة."
-                  : "حقل حر: اكتب المكون كما تريده."
+                  ? t("اختر المكون من محاور المادة.", "Choisissez la composante parmi les axes de la matière.")
+                  : t("حقل حر: اكتب المكون كما تريده.", "Champ libre : écrivez la composante souhaitée.")
           }
         >
           {!currentSubject ? (
@@ -433,15 +506,17 @@ function LessonCard({
               className="memo-input"
               value=""
               disabled
-              placeholder="اختر المادة أولًا"
+              placeholder={t("اختر المادة أولًا", "Choisir d'abord la matière")}
             />
           ) : axisSubtitle ? (
             <input
               className="memo-input memo-component-fixed"
-              value={lesson.component || currentSubject.name}
+              value={useFr
+                ? localizeMetaValue(lesson.component || currentSubject.name, lang)
+                : lesson.component || currentSubject.name}
               readOnly
               tabIndex={-1}
-              aria-label="المكون"
+              aria-label={t("المكون", "Composante")}
             />
           ) : hasComponentChoices ? (
             <select
@@ -449,7 +524,7 @@ function LessonCard({
               value={lesson.component}
               onChange={(event) => update({ component: event.target.value })}
             >
-              <option value="">— اختر المكون —</option>
+              <option value="">{t("— اختر المكون —", "— Choisir la composante —")}</option>
               {componentChoices.map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -459,14 +534,15 @@ function LessonCard({
           ) : (
             inputFor(component!, lesson.component, (value) =>
               update({ component: value })
-            )
+            , undefined, lang)
           )}
         </Label>
         {axisSubtitle ? (
           <Label
             field={AXIS_FIELD}
+            lang={lang}
             className="memo-field-component memo-field-axis"
-            hint="يُرافق اسم المادة داخل خانة المكون."
+            hint={t("يُرافق اسم المادة داخل خانة المكون.", "Accompagne le nom de la matière dans la colonne Composante.")}
           >
             <select
               className="memo-input"
@@ -475,7 +551,7 @@ function LessonCard({
                 update({ componentAxis: event.target.value })
               }
             >
-              <option value="">— اختر المحور —</option>
+              <option value="">{t("— اختر المحور —", "— Choisir l'axe —")}</option>
               {axisChoices.map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -486,31 +562,38 @@ function LessonCard({
         ) : null}
         <Label
           field={section}
+          lang={lang}
           className="memo-field-section"
           hint={
             grouped
-              ? "تظهر أسفل المستوى والفوج في الجدول."
-              : "تظهر مباشرة في خانة القسم بالجدول."
+              ? t("تظهر أسفل المستوى والفوج في الجدول.", "Apparaît sous le niveau et le groupe dans le tableau.")
+              : t("تظهر مباشرة في خانة القسم بالجدول.", "Apparaît directement dans la colonne Classe du tableau.")
           }
         >
-          {inputFor(section!, lesson.section, (value) => update({ section: value }))}
+          {inputFor(section!, lesson.section, (value) => update({ section: value }), undefined, lang)}
         </Label>
-        <Label field={session} className="memo-field-session">
-          {inputFor(session!, lesson.session, (value) => update({ session: value }))}
-        </Label>
-        <Label field={rj} className="memo-field-rj">
-          {inputFor(rj!, lesson.rj, (value) => update({ rj: value }))}
-        </Label>
-        <Label field={topic} className="memo-field-topic">
-          {inputFor(topic!, lesson.topic, (value) => update({ topic: value }))}
-        </Label>
-        <Label field={objectives} className="memo-field-objectives">
-          {inputFor(objectives!, lesson.objectives, (value) =>
-            update({ objectives: value })
+        <Label field={session} className="memo-field-session" lang={lang}>
+          {inputFor(
+            session!,
+            useFr ? localizeMetaValue(lesson.session, lang) : lesson.session,
+            (value) => update({ session: value }),
+            undefined,
+            lang
           )}
         </Label>
-        <Label field={stages} className="memo-field-stages">
-          {inputFor(stages!, lesson.stages, (value) => update({ stages: value }))}
+        <Label field={rj} className="memo-field-rj" lang={lang}>
+          {inputFor(rj!, lesson.rj, (value) => update({ rj: value }), undefined, lang)}
+        </Label>
+        <Label field={topic} className="memo-field-topic" lang={lang}>
+          {inputFor(topic!, lesson.topic, (value) => update({ topic: value }), undefined, lang)}
+        </Label>
+        <Label field={objectives} className="memo-field-objectives" lang={lang}>
+          {inputFor(objectives!, lesson.objectives, (value) =>
+            update({ objectives: value })
+          , undefined, lang)}
+        </Label>
+        <Label field={stages} className="memo-field-stages" lang={lang}>
+          {inputFor(stages!, lesson.stages, (value) => update({ stages: value }), undefined, lang)}
         </Label>
       </div>
 
@@ -518,11 +601,13 @@ function LessonCard({
         <div className="memo-break-head">
           <span className="memo-break-label">
             <Coffee className="h-3.5 w-3.5" />
-            استراحة بين الحصص
+            {t("استراحة بين الحصص", "Pause entre les séances")}
           </span>
           {breakActive ? (
             <span className="memo-break-summary">
-              {formatDuration(breakMinutes)} بعد هذه الحصة
+              {useFr
+                ? `${formatDurationInLang(breakMinutes, lang)} ${t("بعد هذه الحصة", "après cette séance")}`
+                : `${formatDuration(breakMinutes)} بعد هذه الحصة`}
             </span>
           ) : (
             <button
@@ -531,14 +616,14 @@ function LessonCard({
               onClick={() => update({ breakMinutes: 15 })}
             >
               <Plus className="h-3.5 w-3.5" />
-              إضافة استراحة
+              {t("إضافة استراحة", "Ajouter une pause")}
             </button>
           )}
         </div>
         {breakActive ? (
           <div className="memo-break-body">
             <label className="memo-break-duration">
-              <span>المدة بالدقائق</span>
+              <span>{t("المدة بالدقائق", "Durée en minutes")}</span>
               <input
                 type="number"
                 min={1}
@@ -555,7 +640,7 @@ function LessonCard({
                 }}
               />
             </label>
-            <div className="memo-break-presets" role="group" aria-label="مدد جاهزة للاستراحة">
+            <div className="memo-break-presets" role="group" aria-label={t("مدد جاهزة للاستراحة", "Durées prédéfinies")}>
               {[10, 15, 20, 30].map((value) => (
                 <button
                   key={value}
@@ -563,7 +648,7 @@ function LessonCard({
                   className={cx("memo-break-preset", breakMinutes === value && "is-active")}
                   onClick={() => update({ breakMinutes: value })}
                 >
-                  {value} د
+                  {value} {useFr ? "min" : "د"}
                 </button>
               ))}
             </div>
@@ -573,7 +658,7 @@ function LessonCard({
               onClick={() => update({ breakMinutes: 0 })}
             >
               <Trash2 className="h-3.5 w-3.5" />
-              إزالة
+              {t("إزالة", "Supprimer")}
             </button>
           </div>
         ) : null}
@@ -598,7 +683,10 @@ export default function MemoEditor({
   onDuplicateLesson,
   onMoveLesson,
   onReset,
+  lang = "ar",
 }: Props) {
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
+  const useFr = lang === "fr";
   const lastLesson = memo.lessons[memo.lessons.length - 1];
   const documentFields = sortedFields(template, "document");
   const headerFields = sortedFields(template, "header");
@@ -623,7 +711,7 @@ export default function MemoEditor({
   };
 
   return (
-    <div className="memo-editor">
+    <div className="memo-editor" dir={useFr ? "ltr" : "rtl"} lang={useFr ? "fr" : "ar"}>
       <section className="memo-panel">
         <div className="memo-panel-head">
           <div className="memo-panel-title">
@@ -631,16 +719,23 @@ export default function MemoEditor({
               <FileText className="h-4 w-4" />
             </span>
             <div>
-              <h2>بطاقة اليوم</h2>
-              <p>المعطيات التي تظهر في ترويسة الوثيقة المطبوعة.</p>
+              <h2>{t("بطاقة اليوم", "Fiche du jour")}</h2>
+              <p>
+                {t(
+                  "المعطيات التي تظهر في ترويسة الوثيقة المطبوعة.",
+                  "Informations affichées dans l'en-tête du document imprimé."
+                )}
+              </p>
             </div>
           </div>
           <div className="memo-context-pills">
             <span>{memo.subject}</span>
             <span>{memo.level}</span>
             <span>{memo.stage}</span>
-            <span>{periodLabel(template, memo.period)}</span>
-            {memo.sessionNumber ? <span>{`الحصة ${memo.sessionNumber}`}</span> : null}
+            <span>{periodLabelInLang(template, memo.period, lang)}</span>
+            {memo.sessionNumber ? (
+              <span>{t(`الحصة ${memo.sessionNumber}`, `Séance ${memo.sessionNumber}`)}</span>
+            ) : null}
           </div>
         </div>
 
@@ -651,17 +746,43 @@ export default function MemoEditor({
               <Label
                 key={field.key}
                 field={field}
+                lang={lang}
                 className={
                   field.key === "institution" || field.key === "teacher"
                     ? "memo-col-4"
                     : "memo-col-2"
                 }
               >
-                {inputFor(field, docValue(field.key), (value) =>
-                  onChange({ [field.key]: value } as Partial<MemoState>)
+                {inputFor(
+                  field,
+                  docValue(field.key),
+                  (value) => onChange({ [field.key]: value } as Partial<MemoState>),
+                  undefined,
+                  lang
                 )}
               </Label>
             ))}
+
+          {/* المرحلة: حقل قابل للتحرير في ترويسة المذكرة */}
+          <Label
+            field={{
+              key: "stage",
+              label_ar: "المرحلة",
+              label_fr: "Étape",
+              order: 0,
+              type: "text",
+              scope: "header",
+            }}
+            lang={lang}
+            className="memo-col-2"
+          >
+            <input
+              className="memo-input"
+              type="text"
+              value={memo.stage}
+              onChange={(event) => onChange({ stage: event.target.value })}
+            />
+          </Label>
 
           {headerFields
             .filter((field) => field.key !== "unit" && field.key !== "section")
@@ -669,11 +790,22 @@ export default function MemoEditor({
               <Label
                 key={field.key}
                 field={field}
+                lang={lang}
                 className="memo-col-2"
-                hint={field.key === "date" ? formatLongDate(memo.date) : undefined}
+                hint={
+                  field.key === "date"
+                    ? useFr
+                      ? formatLongDateInLang(memo.date, lang)
+                      : formatLongDate(memo.date)
+                    : undefined
+                }
               >
-                {inputFor(field, headerValue(field.key), (value) =>
-                  onChange({ [field.key]: value } as Partial<MemoState>)
+                {inputFor(
+                  field,
+                  headerValue(field.key),
+                  (value) => onChange({ [field.key]: value } as Partial<MemoState>),
+                  undefined,
+                  lang
                 )}
               </Label>
             ))}
@@ -682,8 +814,10 @@ export default function MemoEditor({
         <div className="memo-source-line">
           <Sparkles className="h-3.5 w-3.5" />
           <span>
-            موضوع الحصة يُستخرج تلقائيًا من توزيع الأسبوع حسب الحصة والمادة المختارة.
-            اختر مادة كل حصة داخل بطاقتها، ثم عدّل المكون والموضوع عند الحاجة؛ واليوم الفعلي يظهر في الترويسة فقط.
+            {t(
+              "موضوع الحصة يُستخرج تلقائيًا من توزيع الأسبوع حسب الحصة والمادة المختارة. اختر مادة كل حصة داخل بطاقتها، ثم عدّل المكون والموضوع عند الحاجة؛ واليوم الفعلي يظهر في الترويسة فقط.",
+              "Le sujet de la séance est extrait automatiquement de la répartition hebdomadaire selon la séance et la matière choisies. Choisissez la matière de chaque séance dans sa carte, puis modifiez la composante et le sujet si nécessaire ; le jour effectif n'apparaît que dans l'en-tête."
+            )}
           </span>
         </div>
       </section>
@@ -697,25 +831,37 @@ export default function MemoEditor({
             <div>
               <h2>
                 {multiLevel
-                  ? "حصص المذكرة المشتركة"
+                  ? t("حصص المذكرة المشتركة", "Séances de la fiche commune")
                   : grouped
-                    ? "حصص الأفواج"
-                    : "حصص المذكرة"}
+                    ? t("حصص الأفواج", "Séances par groupe")
+                    : t("حصص المذكرة", "Séances de la fiche")}
               </h2>
               <p>
                 {memo.lessons.length
                   ? multiLevel
-                    ? `${lessonsCountLabel(memo.lessons.length)} — ${memo.level}. حصة لكل فوج مختار، ويمكن تعديل كل حصة ومادتها واستراحتها.`
+                    ? t(
+                        `${lessonsCountLabel(memo.lessons.length)} — ${memo.level}. حصة لكل فوج مختار، ويمكن تعديل كل حصة ومادتها واستراحتها.`,
+                        `${lessonCountTextInLang(memo.lessons.length, lang)} — ${memo.level}. Une séance par groupe choisi ; chaque séance, sa matière et sa pause sont modifiables.`
+                      )
                     : grouped
-                      ? `${lessonsCountLabel(memo.lessons.length)} — ${memo.level}. حصة مستقلة لكل فوج مختار، مع إمكانية تعديل المادة والاستراحة.`
-                      : `${lessonsCountLabel(memo.lessons.length)} — ${periodLabel(template, memo.period)}${memo.sessionNumber ? ` · الحصة ${memo.sessionNumber}` : ""}. لكل حصة مدتها ومادتها ومكونها وقسمها، مع استراحة قابلة للتعديل بين الحصص.`
-                  : `لا توجد حصص بعد. أضف حصة فارغة أو اختر حصة جاهزة من خريطة الأسبوع — ${periodLabel(template, memo.period)}.`}
+                      ? t(
+                          `${lessonsCountLabel(memo.lessons.length)} — ${memo.level}. حصة مستقلة لكل فوج مختار، مع إمكانية تعديل المادة والاستراحة.`,
+                          `${lessonCountTextInLang(memo.lessons.length, lang)} — ${memo.level}. Une séance indépendante par groupe choisi, avec matière et pause modifiables.`
+                        )
+                      : t(
+                          `${lessonsCountLabel(memo.lessons.length)} — ${periodLabel(template, memo.period)}${memo.sessionNumber ? ` · الحصة ${memo.sessionNumber}` : ""}. لكل حصة مدتها ومادتها ومكونها وقسمها، مع استراحة قابلة للتعديل بين الحصص.`,
+                          `${lessonCountTextInLang(memo.lessons.length, lang)} — ${periodLabelInLang(template, memo.period, lang)}${memo.sessionNumber ? ` · Séance ${memo.sessionNumber}` : ""}. Chaque séance a sa durée, sa matière, sa composante et sa classe, avec une pause modifiable entre les séances.`
+                        )
+                  : t(
+                      `لا توجد حصص بعد. أضف حصة فارغة أو اختر حصة جاهزة من خريطة الأسبوع — ${periodLabel(template, memo.period)}.`,
+                      `Aucune séance pour le moment. Ajoutez une séance vide ou choisissez-en une dans la carte hebdomadaire — ${periodLabelInLang(template, memo.period, lang)}.`
+                    )}
               </p>
             </div>
           </div>
           <button type="button" className="memo-btn memo-btn-soft" onClick={onAddLesson}>
             <Plus className="h-4 w-4" />
-            إضافة حصة
+            {t("إضافة حصة", "Ajouter une séance")}
           </button>
         </div>
 
@@ -727,13 +873,19 @@ export default function MemoEditor({
             <div>
               <b>
                 {multiLevel
-                  ? `مذكرة مشتركة: ${memo.level}`
-                  : `مذكرة الأفواج: ${memo.level}`}
+                  ? t(`مذكرة مشتركة: ${memo.level}`, `Fiche commune : ${memo.level}`)
+                  : t(`مذكرة الأفواج: ${memo.level}`, `Fiche par groupes : ${memo.level}`)}
               </b>
               <span>
                 {multiLevel
-                  ? "توزَّع الحصص حسب الأفواج المختارة لكل مستوى، مع استراحة بعد الجولة الأولى حين توجد جولة أخرى وصف خروج في النهاية. كل سطر قابل للتعديل، وإذا كان أحد المستويات بلا درس في هذه الحصة يُعتمد المستوى الآخر."
-                  : "لكل فوج مختار حصة مستقلة بنفس موضوع الحصة، مع إمكانية تعديل الاستراحة وصف الخروج. كل سطر قابل للتعديل."}
+                  ? t(
+                      "توزَّع الحصص حسب الأفواج المختارة لكل مستوى، مع استراحة بعد الجولة الأولى حين توجد جولة أخرى وصف خروج في النهاية. كل سطر قابل للتعديل، وإذا كان أحد المستويات بلا درس في هذه الحصة يُعتمد المستوى الآخر.",
+                      "Les séances sont réparties selon les groupes choisis pour chaque niveau, avec une pause après le premier tour s'il y a un autre tour et une ligne de sortie à la fin. Chaque ligne est modifiable ; si un niveau n'a pas de leçon pour cette séance, l'autre niveau est utilisé."
+                    )
+                  : t(
+                      "لكل فوج مختار حصة مستقلة بنفس موضوع الحصة، مع إمكانية تعديل الاستراحة وصف الخروج. كل سطر قابل للتعديل.",
+                      "Chaque groupe choisi dispose d'une séance indépendante avec le même sujet, avec pause et ligne de sortie modifiables. Chaque ligne est modifiable."
+                    )}
               </span>
             </div>
           </div>
@@ -759,13 +911,19 @@ export default function MemoEditor({
               onMove={onMoveLesson}
               canMoveUp={index > 0}
               canMoveDown={index < memo.lessons.length - 1}
+              lang={lang}
             />
           ))}
           {!memo.lessons.length ? (
             <button type="button" className="memo-empty-add" onClick={onAddLesson}>
               <Plus className="h-5 w-5" />
-              <span>أضف حصة فارغة لهذه المذكرة</span>
-              <small>أو اختر حصة جاهزة من خريطة الأسبوع الجانبية</small>
+              <span>{t("أضف حصة فارغة لهذه المذكرة", "Ajouter une séance vide à cette fiche")}</span>
+              <small>
+                {t(
+                  "أو اختر حصة جاهزة من خريطة الأسبوع الجانبية",
+                  "ou choisissez une séance dans la carte hebdomadaire latérale"
+                )}
+              </small>
             </button>
           ) : null}
         </div>
@@ -775,10 +933,15 @@ export default function MemoEditor({
             <div className="memo-exit-info">
               <span className="memo-exit-label">
                 <LogOut className="h-4 w-4" />
-                الخروج
+                {t("الخروج", "Sortie")}
               </span>
               <strong dir="ltr">{lastLesson?.timeTo || "—"}</strong>
-              <small>يُحسب تلقائيًا من نهاية آخر حصة بعد الاستراحة.</small>
+              <small>
+                {t(
+                  "يُحسب تلقائيًا من نهاية آخر حصة بعد الاستراحة.",
+                  "Calculée automatiquement depuis la fin de la dernière séance après la pause."
+                )}
+              </small>
             </div>
             <label className="memo-switch">
               <input
@@ -789,7 +952,7 @@ export default function MemoEditor({
                 }
               />
               <span />
-              إظهار صف الخروج في الطباعة
+              {t("إظهار صف الخروج في الطباعة", "Afficher la ligne de sortie à l'impression")}
             </label>
           </div>
         ) : null}
@@ -802,23 +965,32 @@ export default function MemoEditor({
               <Signature className="h-4 w-4" />
             </span>
             <div>
-              <h2>الملاحظات والتوقيعات</h2>
-              <p>تظهر أسفل الوثيقة، ويمكن إخفاؤها قبل الطباعة.</p>
+              <h2>{t("الملاحظات والتوقيعات", "Observations et signatures")}</h2>
+              <p>
+                {t(
+                  "تظهر أسفل الوثيقة، ويمكن إخفاؤها قبل الطباعة.",
+                  "Apparaissent en bas du document et peuvent être masquées avant l'impression."
+                )}
+              </p>
             </div>
           </div>
           <button type="button" className="memo-btn memo-btn-ghost" onClick={onReset}>
             <Eraser className="h-4 w-4" />
-            إعادة توليد المذكرة
+            {t("إعادة توليد المذكرة", "Régénérer la fiche")}
           </button>
         </div>
 
-        <Label field={notesField}>
+        <Label field={notesField} lang={lang}>
           <textarea
             className="memo-textarea"
             rows={4}
             value={memo.notes}
             onChange={(event) => onChange({ notes: event.target.value })}
-            placeholder={notesField?.placeholder_ar || "ملاحظات حول سير الحصة أو المتابعة"}
+            placeholder={
+              useFr
+                ? PLACEHOLDERS_FR.notes
+                : notesField?.placeholder_ar || "ملاحظات حول سير الحصة أو المتابعة"
+            }
           />
         </Label>
 
@@ -830,7 +1002,7 @@ export default function MemoEditor({
               onChange={(event) => onChange({ showNotes: event.target.checked })}
             />
             <span />
-            إظهار الملاحظات في الطباعة
+            {t("إظهار الملاحظات في الطباعة", "Afficher les observations à l'impression")}
           </label>
           <label className="memo-switch">
             <input
@@ -839,68 +1011,90 @@ export default function MemoEditor({
               onChange={(event) => onChange({ showSignatures: event.target.checked })}
             />
             <span />
-            إظهار التوقيعات في الطباعة
+            {t("إظهار التوقيعات في الطباعة", "Afficher les signatures à l'impression")}
           </label>
         </div>
 
         {/* جنس التوقيعات — لكل دور على حدة */}
-        <div className="mt-3">
-          <span className="mb-2 block text-[11px] font-bold text-muted">
-            جنس التوقيعات
-          </span>
-          <div className="memo-sign-grid">
-            {(
-              [
-                ["teacher", "الأستاذ"],
-                ["director", "المدير"],
-                ["inspector", "المفتش"],
-              ] as const
-            ).map(([role, label]) => (
-              <label key={role} className="block">
-                <span className="mb-1 block text-[11px] font-bold text-muted">
-                  {label}
-                </span>
-                <select
-                  className="memo-input"
-                  value={normalizeGender(memo.genders?.[role])}
-                  onChange={(event) =>
-                    onChange({
-                      genders: {
-                        ...(memo.genders ?? {}),
-                        [role]: event.target.value as Gender,
-                      },
-                    })
-                  }
-                >
-                  <option value="neutral">محايد «(ة)»</option>
-                  <option value="male">مذكر</option>
-                  <option value="female">مؤنث</option>
-                </select>
-              </label>
-            ))}
+        {!useFr ? (
+          <div className="mt-3">
+            <span className="mb-2 block text-[11px] font-bold text-muted">
+              جنس التوقيعات
+            </span>
+            <div className="memo-sign-grid">
+              {(
+                [
+                  ["teacher", "الأستاذ"],
+                  ["director", "المدير"],
+                  ["inspector", "المفتش"],
+                ] as const
+              ).map(([role, label]) => (
+                <label key={role} className="block">
+                  <span className="mb-1 block text-[11px] font-bold text-muted">
+                    {label}
+                  </span>
+                  <select
+                    className="memo-input"
+                    value={normalizeGender(memo.genders?.[role])}
+                    onChange={(event) =>
+                      onChange({
+                        genders: {
+                          ...(memo.genders ?? {}),
+                          [role]: event.target.value as Gender,
+                        },
+                      })
+                    }
+                  >
+                    <option value="neutral">محايد «(ة)»</option>
+                    <option value="male">مذكر</option>
+                    <option value="female">مؤنث</option>
+                  </select>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <div className="memo-sign-grid">
-          <Label field={{ key: "director", label_ar: "المدير(ة)", label_fr: "", order: 1, type: "text", scope: "footer" }}>
+          <Label
+            lang={lang}
+            field={{
+              key: "director",
+              label_ar: "المدير(ة)",
+              label_fr: "Directeur(trice)",
+              order: 1,
+              type: "text",
+              scope: "footer",
+            }}
+          >
             <div className="memo-with-icon">
               <UserRound className="h-4 w-4" />
               <input
                 className="memo-input"
                 value={memo.director}
                 onChange={(event) => onChange({ director: event.target.value })}
-                placeholder="اسم المدير(ة)"
+                placeholder={t("اسم المدير(ة)", "Nom du directeur / de la directrice")}
               />
             </div>
           </Label>
-          <Label field={{ key: "inspector", label_ar: "المفتش(ة)", label_fr: "", order: 2, type: "text", scope: "footer" }}>
+          <Label
+            lang={lang}
+            field={{
+              key: "inspector",
+              label_ar: "المفتش(ة)",
+              label_fr: "Inspecteur(trice)",
+              order: 2,
+              type: "text",
+              scope: "footer",
+            }}
+          >
             <div className="memo-with-icon">
               <UserRound className="h-4 w-4" />
               <input
                 className="memo-input"
                 value={memo.inspector}
                 onChange={(event) => onChange({ inspector: event.target.value })}
-                placeholder="اسم المفتش(ة)"
+                placeholder={t("اسم المفتش(ة)", "Nom de l'inspecteur / de l'inspectrice")}
               />
             </div>
           </Label>

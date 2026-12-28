@@ -454,7 +454,7 @@ export default function TimetablePicker({
     (catalog.config.weekDays ?? []).find((day) => day.key === key)?.label_ar ?? key;
 
   return (
-    <div className="memo-picker-overlay" role="dialog" aria-modal="true">
+    <div className="memo-picker-overlay" role="dialog" aria-modal="true" dir="rtl">
       <div className="memo-picker-panel">
         <div className="memo-picker-head">
           <div>

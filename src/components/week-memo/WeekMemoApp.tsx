@@ -15,6 +15,12 @@ import HolidayPanel from "./HolidayPanel";
 import RaidaPrintPortal from "./RaidaPrintPortal";
 import type { RaidaPrintPage } from "./RaidaPrintPortal";
 import { collectRaidaMapsFromWeeks } from "@/lib/raida-mind-maps";
+import { useMemoLanguage } from "@/components/daily-memo/useMemoLanguage";
+import {
+  localizeMetaValue,
+  tr,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 import type { WeekDoc } from "@/components/workspace/types";
 import { createPortal } from "react-dom";
 
@@ -33,6 +39,9 @@ function toDisplayDate(iso: string): string {
 
 export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   const wm = useWeekMemo(catalog);
+  const { lang, setLang } = useMemoLanguage();
+  const isFr = lang === "fr";
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
   const [warningsOpen, setWarningsOpen] = useState(false);
   const [regenAsk, setRegenAsk] = useState(false);
   const [regenMsg, setRegenMsg] = useState<string | null>(null);
@@ -53,8 +62,11 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
     setRegenAsk(false);
     setRegenMsg(
       res.preserved > 0
-        ? `تمت إعادة التوليد مع الحفاظ على ${res.preserved} حصة معدّلة يدوياً.`
-        : "تمت إعادة التوليد من التوزيع الرسمي."
+        ? t(
+            `تمت إعادة التوليد مع الحفاظ على ${res.preserved} حصة معدّلة يدوياً.`,
+            `Régénération effectuée en conservant ${res.preserved} séance(s) modifiée(s) manuellement.`
+          )
+        : t("تمت إعادة التوليد من التوزيع الرسمي.", "Régénéré depuis la répartition officielle.")
     );
   };
 
@@ -84,12 +96,20 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   const printStage = () => {
     const res = wm.stageWeeks();
     if (!res || res.weeks.length === 0) {
-      window.alert("لا توجد أسابيع للطباعة — تأكد من «بداية المرحلة».");
+      window.alert(
+        t(
+          "لا توجد أسابيع للطباعة — تأكد من «بداية المرحلة».",
+          "Aucune semaine à imprimer — vérifiez le « début de l'étape »."
+        )
+      );
       return;
     }
     if (res.generated > 0) {
       const ok = window.confirm(
-        `${res.generated} أسابيع غير محفوظة ستُطبع من التوزيع بدون حفظ. متابعة؟`
+        t(
+          `${res.generated} أسابيع غير محفوظة ستُطبع من التوزيع بدون حفظ. متابعة؟`,
+          `${res.generated} semaine(s) non enregistrée(s) seront imprimées depuis la répartition sans enregistrement. Continuer ?`
+        )
       );
       if (!ok) return;
     }
@@ -99,7 +119,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   /* طباعة كل الخرائط الذهنية المتوفرة لحصص الأسبوع المعروض */
   const printWeekMindMaps = () => {
     if (!wm.week) {
-      window.alert("لا توجد مذكرة محفوظة لهذا الأسبوع.");
+      window.alert(t("لا توجد مذكرة محفوظة لهذا الأسبوع.", "Aucune fiche enregistrée pour cette semaine."));
       return;
     }
     const maps = collectRaidaMapsFromWeeks([wm.week], {
@@ -107,7 +127,12 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
       subjectNames,
     });
     if (maps.length === 0) {
-      window.alert("لا توجد خرائط ذهنية متاحة لحصص هذا الأسبوع.");
+      window.alert(
+        t(
+          "لا توجد خرائط ذهنية متاحة لحصص هذا الأسبوع.",
+          "Aucune carte mentale disponible pour les séances de cette semaine."
+        )
+      );
       return;
     }
     setRaidaPrintPages(
@@ -119,7 +144,12 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   const printStageMindMaps = () => {
     const res = wm.stageWeeks();
     if (!res || res.weeks.length === 0) {
-      window.alert("لا توجد أسابيع للمرحلة — تأكد من «بداية المرحلة».");
+      window.alert(
+        t(
+          "لا توجد أسابيع للمرحلة — تأكد من «بداية المرحلة».",
+          "Aucune semaine pour l'étape — vérifiez le « début de l'étape »."
+        )
+      );
       return;
     }
     const maps = collectRaidaMapsFromWeeks(res.weeks, {
@@ -127,12 +157,20 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
       subjectNames,
     });
     if (maps.length === 0) {
-      window.alert("لا توجد خرائط ذهنية متاحة لحصص هذه المرحلة.");
+      window.alert(
+        t(
+          "لا توجد خرائط ذهنية متاحة لحصص هذه المرحلة.",
+          "Aucune carte mentale disponible pour les séances de cette étape."
+        )
+      );
       return;
     }
     if (res.generated > 0) {
       const ok = window.confirm(
-        `${res.generated} أسابيع غير محفوظة ستُطبع خرائطها من التوزيع بدون حفظ. متابعة؟`
+        t(
+          `${res.generated} أسابيع غير محفوظة ستُطبع خرائطها من التوزيع بدون حفظ. متابعة؟`,
+          `${res.generated} semaine(s) non enregistrée(s) : leurs cartes seront imprimées depuis la répartition sans enregistrement. Continuer ?`
+        )
       );
       if (!ok) return;
     }
@@ -160,9 +198,12 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   /* حالة اليوم: دراسي / عطلة / غياب — بدل window.prompt */
   const markSchool = (date: string) => wm.setDaySkip(date, undefined);
   const markHoliday = (date: string) =>
-    wm.setDaySkip(date, { kind: "manual-skip", label: "عطلة" });
+    wm.setDaySkip(date, { kind: "manual-skip", label: t("عطلة", "Congé") });
   const markAbsence = (date: string) =>
-    wm.setDaySkip(date, { kind: "teacher-absence", label: "غياب الأستاذ" });
+    wm.setDaySkip(date, {
+      kind: "teacher-absence",
+      label: t("غياب الأستاذ", "Absence de l'enseignant"),
+    });
 
   /* هل العطلة الحالية تختلف عن المذكرة المعروضة؟ (المذكرة المحفوظة مجمّدة) */
   const staleHolidays = useMemo(() => {
@@ -180,74 +221,96 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
   }, [wm.week, wm.nonSchoolDays]);
 
   return (
-    <div className="wm-app">
+    <div className={"wm-app" + (isFr ? " wm-fr" : "")} dir={isFr ? "ltr" : "rtl"} lang={isFr ? "fr" : "ar"}>
       {/* ===== شريط الأدوات اللاصق ===== */}
       <div className="wm-toolbar">
-        <button type="button" onClick={prevWeek}>← الأسبوع السابق</button>
+        <button type="button" onClick={prevWeek}>← {t("الأسبوع السابق", "Semaine précédente")}</button>
         <input
           type="date"
           value={wm.weekStart}
           onChange={(e) => wm.setWeekStart(e.target.value)}
         />
-        <button type="button" onClick={nextWeek}>الأسبوع التالي →</button>
+        <button type="button" onClick={nextWeek}>{t("الأسبوع التالي", "Semaine suivante")} →</button>
 
         <select
           value={wm.stageIndex}
           onChange={(e) => wm.setStageIndex(Number(e.target.value))}
-          aria-label="ترتيب المرحلة"
+          aria-label={t("ترتيب المرحلة", "Ordre de l'étape")}
         >
           {[0, 1, 2, 3, 4].map((i) => (
-            <option key={i} value={i}>المرحلة {i + 2}</option>
+            <option key={i} value={i}>
+              {t(`المرحلة ${i + 2}`, `Étape ${i + 2}`)}
+            </option>
           ))}
         </select>
-        <label title="يمكن اختيار أي يوم كبداية للمرحلة (مثلاً الخميس 17 دجنبر) وليس الاثنين فقط">
-          بداية المرحلة{" "}
+        <label title={t(
+          "يمكن اختيار أي يوم كبداية للمرحلة (مثلاً الخميس 17 دجنبر) وليس الاثنين فقط",
+          "Vous pouvez choisir n'importe quel jour comme début de l'étape (par ex. jeudi 17 décembre), pas seulement le lundi"
+        )}>
+          {t("بداية المرحلة", "Début de l'étape")}{" "}
           <input
             type="date"
             value={wm.stageStart}
             onChange={(e) => wm.setStageStart(e.target.value)}
-            aria-label="بداية المرحلة"
+            aria-label={t("بداية المرحلة", "Début de l'étape")}
           />
         </label>
+
+        <select
+          className="wm-lang-select"
+          value={lang}
+          onChange={(e) => setLang(e.target.value as MemoLanguage)}
+          aria-label={t("لغة المذكرة", "Langue de la fiche")}
+          title={t("لغة المذكرة", "Langue de la fiche")}
+        >
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+        </select>
 
         {wm.week ? (
           regenAsk ? (
             <>
               <button type="button" className="wm-primary" onClick={runRegenerate}>
-                تأكيد إعادة التوليد
+                {t("تأكيد إعادة التوليد", "Confirmer la régénération")}
               </button>
-              <button type="button" onClick={() => setRegenAsk(false)}>إلغاء</button>
+              <button type="button" onClick={() => setRegenAsk(false)}>{t("إلغاء", "Annuler")}</button>
             </>
           ) : (
-            <button type="button" onClick={() => setRegenAsk(true)}>أعد التوليد</button>
+            <button type="button" onClick={() => setRegenAsk(true)}>{t("أعد التوليد", "Régénérer")}</button>
           )
         ) : (
           <button type="button" className="wm-primary" disabled={!wm.timetable} onClick={() => wm.generate()}>
-            أنشئ مذكرة الأسبوع
+            {t("أنشئ مذكرة الأسبوع", "Créer la fiche de la semaine")}
           </button>
         )}
 
-        <button type="button" onClick={() => window.print()}>طباعة الأسبوع</button>
+        <button type="button" onClick={() => window.print()}>{t("طباعة الأسبوع", "Imprimer la semaine")}</button>
         <button type="button" disabled={!wm.timetable} onClick={printStage}>
-          طباعة المرحلة كاملة
+          {t("طباعة المرحلة كاملة", "Imprimer l'étape complète")}
         </button>
         <button
           type="button"
           disabled={!wm.week}
           onClick={printWeekMindMaps}
-          title="طباعة الخرائط الذهنية المتوفرة لحصص هذا الأسبوع — صفحة A4 أفقية لكل خريطة"
+          title={t(
+            "طباعة الخرائط الذهنية المتوفرة لحصص هذا الأسبوع — صفحة A4 أفقية لكل خريطة",
+            "Imprimer les cartes mentales disponibles pour les séances de cette semaine — une page A4 paysage par carte"
+          )}
         >
-          طباعة خرائط الأسبوع
+          {t("طباعة خرائط الأسبوع", "Imprimer les cartes de la semaine")}
         </button>
         <button
           type="button"
           disabled={!wm.timetable}
           onClick={printStageMindMaps}
-          title="طباعة كل الخرائط الذهنية المتوفرة لحصص المرحلة كاملة — صفحة A4 أفقية لكل خريطة"
+          title={t(
+            "طباعة كل الخرائط الذهنية المتوفرة لحصص المرحلة كاملة — صفحة A4 أفقية لكل خريطة",
+            "Imprimer toutes les cartes mentales disponibles pour les séances de l'étape complète — une page A4 paysage par carte"
+          )}
         >
-          طباعة خرائط المرحلة كاملة
+          {t("طباعة خرائط المرحلة كاملة", "Imprimer les cartes de l'étape complète")}
         </button>
-        <span className="wm-count">الأسابيع المحفوظة: {wm.savedWeeks}</span>
+        <span className="wm-count">{t(`الأسابيع المحفوظة: ${wm.savedWeeks}`, `Semaines enregistrées : ${wm.savedWeeks}`)}</span>
       </div>
 
       {/* ===== نتيجة إعادة التوليد ===== */}
@@ -262,28 +325,48 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
         weekStart={wm.weekStart}
         onAdd={wm.addHoliday}
         onRemove={wm.removeHoliday}
+        lang={lang}
       />
 
       {/* ===== تنبيه: المذكرة المحفوظة لا تعكس تاريخ بداية المرحلة الحالي ===== */}
       {wm.stageStartStale ? (
         <div className="wm-stale">
-          <span>تاريخ بداية المرحلة تغيّر — المذكرة المعروضة لم تُحدَّث بعد.</span>
-          <button type="button" onClick={runRegenerate}>أعد التوليد لتطبيق التاريخ</button>
+          <span>
+            {t(
+              "تاريخ بداية المرحلة تغيّر — المذكرة المعروضة لم تُحدَّث بعد.",
+              "La date de début de l'étape a changé — la fiche affichée n'est pas encore mise à jour."
+            )}
+          </span>
+          <button type="button" onClick={runRegenerate}>
+            {t("أعد التوليد لتطبيق التاريخ", "Régénérer pour appliquer la date")}
+          </button>
         </div>
       ) : null}
 
       {/* ===== تنبيه: المذكرة المحفوظة لا تعكس العطل الحالية ===== */}
       {staleHolidays ? (
         <div className="wm-stale">
-          <span>العطل تغيّرت — المذكرة المعروضة لا تعكسها.</span>
-          <button type="button" onClick={runRegenerate}>أعد التوليد لتطبيقها</button>
+          <span>
+            {t(
+              "العطل تغيّرت — المذكرة المعروضة لا تعكسها.",
+              "Les congés ont changé — la fiche affichée ne les reflète pas."
+            )}
+          </span>
+          <button type="button" onClick={runRegenerate}>
+            {t("أعد التوليد لتطبيقها", "Régénérer pour les appliquer")}
+          </button>
         </div>
       ) : null}
 
       {/* ===== شريط التحذيرات القابل للطي ===== */}
       {wm.warnings.length > 0 ? (
         <details className="wm-warnings" open={warningsOpen} onToggle={(e) => setWarningsOpen((e.target as HTMLDetailsElement).open)}>
-          <summary>تحذيرات المولّد ({wm.warnings.length})</summary>
+          <summary>
+            {t(
+              `تحذيرات المولّد (${wm.warnings.length})`,
+              `Avertissements du générateur (${wm.warnings.length})`
+            )}
+          </summary>
           <ul>
             {wm.warnings.map((w, i) => <li key={i}>{w}</li>)}
           </ul>
@@ -292,20 +375,26 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
 
       {/* ===== المحتوى ===== */}
       {!wm.ready ? (
-        <div className="wm-empty">جارٍ قراءة البيانات…</div>
+        <div className="wm-empty">{t("جارٍ قراءة البيانات…", "Lecture des données…")}</div>
       ) : !wm.timetable ? (
         <div className="wm-empty">
-          لم يُعثر على استعمال زمن محفوظ.
+          {t("لم يُعثر على استعمال زمن محفوظ.", "Aucun emploi du temps enregistré n'a été trouvé.")}
           {" "}
-          <a href="/tools/timetable-generator">افتح مولّد استعمال الزمن أولاً</a>
-          {" "}ثم عد إلى هذه الصفحة.
+          <a href="/tools/timetable-generator">
+            {t("افتح مولّد استعمال الزمن أولاً", "Ouvrez d'abord le générateur d'emploi du temps")}
+          </a>
+          {" "}
+          {t("ثم عد إلى هذه الصفحة.", "puis revenez à cette page.")}
         </div>
       ) : !wm.week ? (
         <div className="wm-empty">
-          لا مذكرة محفوظة لهذا الأسبوع ({wm.weekStart ? toDisplayDate(wm.weekStart) : "—"}).
+          {t(
+            `لا مذكرة محفوظة لهذا الأسبوع (${wm.weekStart ? toDisplayDate(wm.weekStart) : "—"}).`,
+            `Aucune fiche enregistrée pour cette semaine (${wm.weekStart ? toDisplayDate(wm.weekStart) : "—"}).`
+          )}
           <div style={{ marginTop: 10 }}>
             <button type="button" className="wm-primary" disabled={!wm.timetable} onClick={() => wm.generate()}>
-              أنشئ مذكرة الأسبوع
+              {t("أنشئ مذكرة الأسبوع", "Créer la fiche de la semaine")}
             </button>
           </div>
         </div>
@@ -314,17 +403,22 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
           {wm.week.days.map((day) => {
             const orderIndex = DAY_ORDER.indexOf(day.dayId);
             const ordinalIndex = (day.cycleDay ?? orderIndex + 1) - 1;
-            const ordinal = ORDINALS[ordinalIndex] ?? `اليوم ${ordinalIndex + 1}`;
+            const ordinal = isFr
+              ? `Jour ${ordinalIndex + 1}`
+              : ORDINALS[ordinalIndex] ?? `اليوم ${ordinalIndex + 1}`;
             const weekNo = day.weekNumber ?? wm.week?.weekNumber ?? 1;
+            const skipLabel = day.skip
+              ? day.skip.kind === "weekend"
+                ? t("عطلة نهاية الأسبوع", "Week-end")
+                : localizeMetaValue(day.skip.label, lang)
+              : "";
             return (
               <section className="wm-day" key={day.date}>
                 <div className="wm-day-head">
-                  <h2>الأسبوع {weekNo} — {ordinal}</h2>
+                  <h2>{t(`الأسبوع ${weekNo} — ${ordinal}`, `Semaine ${weekNo} — ${ordinal}`)}</h2>
                   <span className="wm-date">{toDisplayDate(day.date)}</span>
                   {day.skip ? (
-                    <span className="wm-day-badge">
-                      {day.skip.kind === "weekend" ? "عطلة نهاية الأسبوع" : day.skip.label}
-                    </span>
+                    <span className="wm-day-badge">{skipLabel}</span>
                   ) : null}
                   <div className="wm-day-actions">
                     <button
@@ -332,32 +426,34 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
                       className={day.skip ? "" : "wm-active"}
                       onClick={() => markSchool(day.date)}
                     >
-                      دراسي
+                      {t("دراسي", "Scolaire")}
                     </button>
                     <button
                       type="button"
                       className={day.skip?.kind === "manual-skip" ? "wm-active" : ""}
                       onClick={() => markHoliday(day.date)}
                     >
-                      عطلة
+                      {t("عطلة", "Congé")}
                     </button>
                     <button
                       type="button"
                       className={day.skip?.kind === "teacher-absence" ? "wm-active" : ""}
                       onClick={() => markAbsence(day.date)}
                     >
-                      غياب
+                      {t("غياب", "Absence")}
                     </button>
                   </div>
                 </div>
 
                 {day.skip ? (
                   <div className="wm-day-skipped">
-                    <span>يوم متخطّى: {day.skip.kind === "weekend" ? "عطلة نهاية الأسبوع" : day.skip.label}</span>
-                    <button type="button" onClick={() => markSchool(day.date)}>إلغاء التخطي</button>
+                    <span>{t(`يوم متخطّى: ${skipLabel}`, `Jour ignoré : ${skipLabel}`)}</span>
+                    <button type="button" onClick={() => markSchool(day.date)}>
+                      {t("إلغاء التخطي", "Annuler l'ignorance")}
+                    </button>
                   </div>
                 ) : day.lessons.length === 0 ? (
-                  <div className="wm-day-skipped">لا حصص في هذا اليوم.</div>
+                  <div className="wm-day-skipped">{t("لا حصص في هذا اليوم.", "Aucune séance ce jour.")}</div>
                 ) : (
                   day.lessons.map((lesson) => (
                     <WeekLessonCard
@@ -367,6 +463,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
                       stageIndex={wm.stageIndex}
                       weekNumber={lesson.contentWeek ?? weekNo}
                       onChange={(patch) => wm.updateLesson(lesson.id, patch)}
+                      lang={lang}
                     />
                   ))
                 )}
@@ -389,6 +486,7 @@ export default function WeekMemoApp({ catalog }: { catalog: Catalog }) {
               template={catalog.template}
               mindMaps={wm.mindMaps}
               calendar={wm.calendar}
+              lang={lang}
             />,
             document.body,
           )

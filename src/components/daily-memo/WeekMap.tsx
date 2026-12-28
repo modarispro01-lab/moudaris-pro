@@ -23,8 +23,17 @@ import {
   levelSessionCount,
   sessionLabel,
   sessionSources,
-  displayStageTitle,
 } from "./types";
+import {
+  levelLabelInLang,
+  localizeMetaValue,
+  sessionTextInLang,
+  stageOptionLabelInLang,
+  subjectNameInLang,
+  tr,
+  weekOptionLabelInLang,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 
 interface Props {
   level: LevelData;
@@ -49,6 +58,7 @@ interface Props {
     sessionNumber: number,
     subjectCode: string
   ) => boolean;
+  lang?: MemoLanguage;
 }
 
 function kindClass(kind: LevelDay["kind"]): string {
@@ -70,14 +80,21 @@ export default function WeekMap({
   onGo,
   onAddSession,
   isAdded,
+  lang = "ar",
 }: Props) {
+  const isFr = lang === "fr";
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
   const stageIndex = level.stages.findIndex((item) => item.id === stage.id);
   const canPrev = stageIndex > 0;
   const canNext = stageIndex >= 0 && stageIndex < level.stages.length - 1;
   const sessionCount = levelSessionCount(level);
   const sessions = sessionSources(week, sessionCount);
   const subjectName =
-    subjects.find((subject) => subject.code === subjectCode)?.name || "";
+    subjectNameInLang(
+      subjectCode,
+      subjects.find((subject) => subject.code === subjectCode)?.name || "",
+      lang
+    );
 
   const goStage = (delta: -1 | 1) => {
     const next = level.stages[stageIndex + delta];
@@ -93,11 +110,17 @@ export default function WeekMap({
               <CalendarDays className="h-4 w-4" />
             </span>
             <div>
-              <h2>حصص الأسبوع</h2>
+              <h2>{t("حصص الأسبوع", "Séances de la semaine")}</h2>
               <p>
                 {levels.length > 1
-                  ? `${subjectName} — اختر المستوى النشط ثم الحصة 1–${sessionCount} حسب استعمال زمنك. اليوم الفعلي مستقل ويُختار في الشريط العلوي.`
-                  : `${subjectName} — اختر الحصة 1–${sessionCount} حسب استعمال زمنك. اليوم الفعلي مستقل ويُختار في الشريط العلوي.`}
+                  ? t(
+                      `${subjectName} — اختر المستوى النشط ثم الحصة 1–${sessionCount} حسب استعمال زمنك. اليوم الفعلي مستقل ويُختار في الشريط العلوي.`,
+                      `${subjectName} — choisissez le niveau actif puis la séance 1–${sessionCount} selon votre emploi du temps. Le jour effectif est indépendant et se choisit dans la barre supérieure.`
+                    )
+                  : t(
+                      `${subjectName} — اختر الحصة 1–${sessionCount} حسب استعمال زمنك. اليوم الفعلي مستقل ويُختار في الشريط العلوي.`,
+                      `${subjectName} — choisissez la séance 1–${sessionCount} selon votre emploi du temps. Le jour effectif est indépendant et se choisit dans la barre supérieure.`
+                    )}
               </p>
             </div>
           </div>
@@ -105,11 +128,11 @@ export default function WeekMap({
 
         {subjects.length > 1 ? (
           <div className="memo-subject-tabs">
-            <span className="memo-level-tabs-label">توزيع المادة</span>
+            <span className="memo-level-tabs-label">{t("توزيع المادة", "Répartition de la matière")}</span>
             <div
               className="memo-level-tabs-list"
               role="tablist"
-              aria-label="مادة خريطة الأسبوع"
+              aria-label={t("مادة خريطة الأسبوع", "Matière de la carte hebdomadaire")}
             >
               {subjects.map((subject) => (
                 <button
@@ -123,9 +146,12 @@ export default function WeekMap({
                     subject.code === subjectCode && "is-active"
                   )}
                   onClick={() => onSubjectChange(subject.code)}
-                  title={`اعرض توزيع ${subject.name} في الخريطة`}
+                  title={t(
+                    `اعرض توزيع ${subjectNameInLang(subject.code, subject.name, lang)} في الخريطة`,
+                    `Afficher la répartition de ${subjectNameInLang(subject.code, subject.name, lang)} dans la carte`
+                  )}
                 >
-                  {subject.name}
+                  {subjectNameInLang(subject.code, subject.name, lang)}
                 </button>
               ))}
             </div>
@@ -134,8 +160,8 @@ export default function WeekMap({
 
         {levels.length > 1 ? (
           <div className="memo-level-tabs">
-            <span className="memo-level-tabs-label">المستوى النشط</span>
-            <div className="memo-level-tabs-list" role="tablist" aria-label="المستوى الحالي">
+            <span className="memo-level-tabs-label">{t("المستوى النشط", "Niveau actif")}</span>
+            <div className="memo-level-tabs-list" role="tablist" aria-label={t("المستوى الحالي", "Niveau actuel")}>
               {levels.map((item) => (
                 <button
                   key={item.level}
@@ -148,7 +174,7 @@ export default function WeekMap({
                   )}
                   onClick={() => onLevelChange(item.level)}
                 >
-                  {item.levelLabel_ar}
+                  {levelLabelInLang(item.level, item.levelLabel_ar, lang)}
                 </button>
               ))}
             </div>
@@ -161,26 +187,26 @@ export default function WeekMap({
             className="memo-icon-btn"
             onClick={() => goStage(-1)}
             disabled={!canPrev}
-            aria-label="المرحلة السابقة"
+            aria-label={t("المرحلة السابقة", "Étape précédente")}
           >
             <ChevronRight className="h-4 w-4" />
           </button>
           <div className="memo-stage-current">
-            <span>{level.levelLabel_ar}</span>
-            <strong>{displayStageTitle(stage.title_ar)}</strong>
+            <span>{levelLabelInLang(level.level, level.levelLabel_ar, lang)}</span>
+            <strong>{stageOptionLabelInLang(stage, Math.max(0, stageIndex), lang)}</strong>
           </div>
           <button
             type="button"
             className="memo-icon-btn"
             onClick={() => goStage(1)}
             disabled={!canNext}
-            aria-label="المرحلة التالية"
+            aria-label={t("المرحلة التالية", "Étape suivante")}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="memo-stage-pills" role="tablist" aria-label="المراحل">
+        <div className="memo-stage-pills" role="tablist" aria-label={t("المراحل", "Étapes")}>
           {level.stages.map((item) => (
             <button
               key={item.id}
@@ -200,27 +226,32 @@ export default function WeekMap({
           ))}
         </div>
 
-        <div className="memo-week-pills" role="tablist" aria-label="الأسابيع">
-          {stage.weeks.map((item) => (
-            <button
-              key={item.weekNumber}
-              type="button"
-              role="tab"
-              aria-selected={item.weekNumber === week.weekNumber}
-              className={cx(
-                "memo-week-pill",
-                item.weekNumber === week.weekNumber && "is-active"
-              )}
-              onClick={() => onGo({ weekNumber: item.weekNumber })}
-              title={item.title_ar}
-            >
-              <b>{item.weekNumber}</b>
-              <span>{item.title_ar.replace("الأسبوع ", "")}</span>
-            </button>
-          ))}
+        <div className="memo-week-pills" role="tablist" aria-label={t("الأسابيع", "Semaines")}>
+          {stage.weeks.map((item) => {
+            const shortLabel = isFr
+              ? (item.title_fr || "").replace(/^Semaine\s+/i, "") || String(item.weekNumber)
+              : item.title_ar.replace("الأسبوع ", "");
+            return (
+              <button
+                key={item.weekNumber}
+                type="button"
+                role="tab"
+                aria-selected={item.weekNumber === week.weekNumber}
+                className={cx(
+                  "memo-week-pill",
+                  item.weekNumber === week.weekNumber && "is-active"
+                )}
+                onClick={() => onGo({ weekNumber: item.weekNumber })}
+                title={weekOptionLabelInLang(item, lang)}
+              >
+                <b>{item.weekNumber}</b>
+                <span>{shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="memo-days" aria-label="حصص الأسبوع">
+        <div className="memo-days" aria-label={t("حصص الأسبوع", "Séances de la semaine")}>
           {sessions.map(({ sessionNumber, day, repeated }) => {
             const active = sessionNumber === selection.sessionNumber;
             const added = isAdded(
@@ -244,18 +275,23 @@ export default function WeekMap({
                   className="memo-day-main"
                   onClick={() => onGo({ sessionNumber })}
                   aria-current={active ? "true" : undefined}
-                  title={`${sessionLabel(sessionNumber)} — موضوعها من توزيع يوم ${day.label_ar}`}
+                  title={t(
+                    `${sessionLabel(sessionNumber)} — موضوعها من توزيع يوم ${day.label_ar}`,
+                    `${sessionTextInLang(sessionNumber, lang)} — sujet issu de la répartition de ${day.label_fr || day.label_ar}`
+                  )}
                 >
                   <span className="memo-day-badge">{sessionNumber}</span>
                   <span className="memo-day-text">
                     <span className="memo-day-label">
-                      {sessionLabel(sessionNumber)}
+                      {sessionTextInLang(sessionNumber, lang)}
                       <em>
-                        {day.label_ar}
-                        {repeated ? " · متكرر" : ""}
+                        {isFr ? day.label_fr || day.label_ar : day.label_ar}
+                        {repeated ? t(" · متكرر", " · répété") : ""}
                       </em>
                     </span>
-                    <span className="memo-day-topic">{day.content.topic_ar}</span>
+                    <span className="memo-day-topic">
+                      {isFr ? day.content.topic_fr || day.content.topic_ar : day.content.topic_ar}
+                    </span>
                   </span>
                 </button>
                 <button
@@ -267,13 +303,25 @@ export default function WeekMap({
                   disabled={added}
                   title={
                     added
-                      ? `${sessionLabel(sessionNumber)} مضافة إلى المذكرة`
-                      : `أضف ${sessionLabel(sessionNumber)} إلى المذكرة`
+                      ? t(
+                          `${sessionLabel(sessionNumber)} مضافة إلى المذكرة`,
+                          `${sessionTextInLang(sessionNumber, lang)} ajoutée à la fiche`
+                        )
+                      : t(
+                          `أضف ${sessionLabel(sessionNumber)} إلى المذكرة`,
+                          `Ajouter ${sessionTextInLang(sessionNumber, lang)} à la fiche`
+                        )
                   }
                   aria-label={
                     added
-                      ? `${sessionLabel(sessionNumber)} مضافة إلى المذكرة`
-                      : `أضف ${sessionLabel(sessionNumber)} إلى المذكرة`
+                      ? t(
+                          `${sessionLabel(sessionNumber)} مضافة إلى المذكرة`,
+                          `${sessionTextInLang(sessionNumber, lang)} ajoutée à la fiche`
+                        )
+                      : t(
+                          `أضف ${sessionLabel(sessionNumber)} إلى المذكرة`,
+                          `Ajouter ${sessionTextInLang(sessionNumber, lang)} à la fiche`
+                        )
                   }
                 >
                   {added ? <Check className="h-4 w-4" /> : <CirclePlus className="h-4 w-4" />}
@@ -286,14 +334,17 @@ export default function WeekMap({
         {!sessions.length ? (
           <p className="memo-side-note">
             <Info className="h-3.5 w-3.5" />
-            لا توجد حصص في توزيع هذا الأسبوع. يمكنك إضافة حصة فارغة وكتابتها بنفسك.
+            {t(
+              "لا توجد حصص في توزيع هذا الأسبوع. يمكنك إضافة حصة فارغة وكتابتها بنفسك.",
+              "Aucune séance dans la répartition de cette semaine. Vous pouvez ajouter une séance vide et la rédiger vous-même."
+            )}
           </p>
         ) : null}
 
         {level.dayPlanNote ? (
           <p className="memo-side-note">
             <Info className="h-3.5 w-3.5" />
-            {level.dayPlanNote}
+            {localizeMetaValue(level.dayPlanNote, lang)}
           </p>
         ) : null}
       </section>
@@ -304,18 +355,23 @@ export default function WeekMap({
             <BookOpenCheck className="h-4 w-4" />
           </span>
           <div>
-            <h3>من التوزيع الرسمي</h3>
-            <p>عبارات الدروس منقولة كما وردت في ملف التوزيع.</p>
+            <h3>{t("من التوزيع الرسمي", "De la répartition officielle")}</h3>
+            <p>
+              {t(
+                "عبارات الدروس منقولة كما وردت في ملف التوزيع.",
+                "Les intitulés des leçons sont repris tels quels du fichier de répartition."
+              )}
+            </p>
           </div>
         </div>
         <div className="memo-source-stats">
           <div>
             <b>{level.stages.length}</b>
-            <span>مراحل</span>
+            <span>{t("مراحل", "étapes")}</span>
           </div>
           <div>
             <b>{level.stages.reduce((sum, item) => sum + item.weeks.length, 0)}</b>
-            <span>أسابيع</span>
+            <span>{t("أسابيع", "semaines")}</span>
           </div>
           <div>
             <b>
@@ -333,15 +389,15 @@ export default function WeekMap({
                 0
               )}
             </b>
-            <span>عبارة درس</span>
+            <span>{t("عبارة درس", "libellés de leçons")}</span>
           </div>
         </div>
         <div className="memo-source-tags">
           <span>
-            <Layers3 className="h-3.5 w-3.5" /> {level.source || "ملف التوزيع"}
+            <Layers3 className="h-3.5 w-3.5" /> {level.source || t("ملف التوزيع", "Fichier de répartition")}
           </span>
           <span>
-            <SpellCheck2 className="h-3.5 w-3.5" /> بدون محتوى مُختلق
+            <SpellCheck2 className="h-3.5 w-3.5" /> {t("بدون محتوى مُختلق", "Sans contenu inventé")}
           </span>
         </div>
       </section>
