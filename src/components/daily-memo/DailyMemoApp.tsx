@@ -19,6 +19,20 @@ import {
 import MemoEditor from "./MemoEditor";
 import MemoSheet from "./MemoSheet";
 import SheetPreview from "./SheetPreview";
+import { useMemoLanguage } from "./useMemoLanguage";
+import {
+  groupLabelInLang,
+  levelLabelInLang,
+  localizeMetaValue,
+  periodLabelInLang,
+  sessionTextInLang,
+  stageOptionLabelInLang,
+  studyDayOptionsInLang,
+  subjectNameInLang,
+  tr,
+  weekOptionLabelInLang,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 import TimetablePicker, {
   buildMemoFromTimetable,
   compareMemoDrafts,
@@ -733,6 +747,9 @@ function storedDraftFor(
 }
 
 export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
+  const { lang, setLang } = useMemoLanguage();
+  const isFr = lang === "fr";
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
   const initialSelection = useMemo(() => firstSelection(catalog), [catalog]);
   const [selection, setSelection] = useState<MemoSelection>(initialSelection);
   const [browseSubjectCode, setBrowseSubjectCode] = useState(
@@ -814,23 +831,40 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     const subjects = Array.from(
       new Set(
         memo.lessons
-          .map((lesson) => subjectNameFor(catalog, lesson.subjectCode))
+          .map((lesson) =>
+            subjectNameInLang(
+              lesson.subjectCode ?? selection.subjectCode,
+              subjectNameFor(catalog, lesson.subjectCode ?? selection.subjectCode),
+              lang
+            )
+          )
           .filter(Boolean)
       )
     );
     const levels = Array.from(
       new Set(
         memo.lessons
-          .map((lesson) => lesson.levelLabel?.trim() ?? "")
+          .map((lesson) =>
+            levelLabelInLang(
+              lesson.levelNumber ?? selection.level,
+              lesson.levelLabel?.trim() ?? "",
+              lang
+            )
+          )
           .filter(Boolean)
       )
     );
     return {
       ...memo,
-      subject: subjects.length ? subjects.join(" · ") : memo.subject,
-      level: levels.length ? levels.join(" · ") : memo.level,
+      subject: subjects.length
+        ? subjects.join(" · ")
+        : localizeMetaValue(memo.subject, lang),
+      level: levels.length ? levels.join(" · ") : localizeMetaValue(memo.level, lang),
+      stage: localizeMetaValue(memo.stage, lang),
+      week: localizeMetaValue(memo.week, lang),
+      day: localizeMetaValue(memo.day, lang),
     };
-  }, [memo, catalog]);
+  }, [memo, catalog, lang, selection.subjectCode, selection.level]);
 
   const stats = useMemo(() => {
     let levels = 0;
@@ -1090,7 +1124,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     if (code === browseSubjectCode) return;
     setBrowseSubjectCode(code);
     setToast({
-      msg: `خريطة الأسبوع تعرض الآن توزيع ${subjectNameFor(catalog, code)}.`,
+      msg: t(
+        `خريطة الأسبوع تعرض الآن توزيع ${subjectNameFor(catalog, code)}.`,
+        `La carte hebdomadaire affiche maintenant la répartition de ${subjectNameInLang(code, subjectNameFor(catalog, code), lang)}.`
+      ),
       kind: "ok",
     });
   }
@@ -1143,7 +1180,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
       return;
     }
     if (selected && selection.levels.length === 1) {
-      setToast({ msg: "اختر مستوى واحدًا على الأقل.", kind: "err" });
+      setToast({ msg: t("اختر مستوى واحدًا على الأقل.", "Choisissez au moins un niveau."), kind: "err" });
       return;
     }
     const levels = selected
@@ -1164,7 +1201,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     goTo(nextSelection);
     if (!selected && levels.length > 1) {
       setToast({
-        msg: "تم دمج المستويات المختارة في مذكرة واحدة: حصة لكل فوج مختار، استراحة، ثم الخروج.",
+        msg: t(
+          "تم دمج المستويات المختارة في مذكرة واحدة: حصة لكل فوج مختار، استراحة، ثم الخروج.",
+          "Les niveaux sélectionnés sont fusionnés en une seule fiche : une séance par groupe choisi, une pause, puis la sortie."
+        ),
         kind: "ok",
       });
     }
@@ -1176,7 +1216,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     const selected = current.includes(label);
     if (selected && current.length === 1) {
       setToast({
-        msg: "اختر فوجًا واحدًا على الأقل لكل مستوى مدرّس.",
+        msg: t(
+          "اختر فوجًا واحدًا على الأقل لكل مستوى مدرّس.",
+          "Choisissez au moins un groupe pour chaque niveau enseigné."
+        ),
         kind: "err",
       });
       return;
@@ -1195,8 +1238,14 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
       `المستوى ${levelNumber}`;
     setToast({
       msg: selected
-        ? `أُزيل ${label} من ${levelLabel}؛ أُعيد توليد الحصص حسب الأفواج المختارة.`
-        : `أُضيف ${label} إلى ${levelLabel}؛ أُضيفت حصة مستقلة لهذا الفوج.`,
+        ? t(
+            `أُزيل ${groupLabelInLang(label, lang)} من ${levelLabelInLang(levelNumber, levelLabel, lang)}؛ أُعيد توليد الحصص حسب الأفواج المختارة.`,
+            `${groupLabelInLang(label, lang)} retiré de ${levelLabelInLang(levelNumber, levelLabel, lang)} ; les séances ont été régénérées selon les groupes choisis.`
+          )
+        : t(
+            `أُضيف ${groupLabelInLang(label, lang)} إلى ${levelLabelInLang(levelNumber, levelLabel, lang)}؛ أُضيفت حصة مستقلة لهذا الفوج.`,
+            `${groupLabelInLang(label, lang)} ajouté à ${levelLabelInLang(levelNumber, levelLabel, lang)} ; une séance indépendante a été ajoutée pour ce groupe.`
+          ),
       kind: "ok",
     });
   }
@@ -1207,7 +1256,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     if (!clean) return;
     const current = groupsForLevel(selection, levelNumber);
     if (current.includes(clean)) {
-      setToast({ msg: `${clean} مختار أصلًا لهذا المستوى.`, kind: "err" });
+      setToast({
+        msg: t(`${clean} مختار أصلًا لهذا المستوى.`, `${clean} est déjà sélectionné pour ce niveau.`),
+        kind: "err",
+      });
       return;
     }
     goTo({
@@ -1219,7 +1271,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     setGroupEditor(null);
     setGroupDraft((previous) => ({ ...previous, [levelNumber]: "" }));
     setToast({
-      msg: `أُضيف ${clean}؛ أُضيفت حصة مستقلة لهذا الفوج.`,
+      msg: t(
+        `أُضيف ${clean}؛ أُضيفت حصة مستقلة لهذا الفوج.`,
+        `${clean} ajouté ; une séance indépendante a été ajoutée pour ce groupe.`
+      ),
       kind: "ok",
     });
   }
@@ -1228,7 +1283,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     if (period === selection.period) return;
     goTo({ period });
     setToast({
-      msg: `تم اختيار ${periodLabel(catalog.template, period)} — الورقة مخصصة لها بالكامل.`,
+      msg: t(
+        `تم اختيار ${periodLabel(catalog.template, period)} — الورقة مخصصة لها بالكامل.`,
+        `${periodLabelInLang(catalog.template, period, lang)} sélectionné — la feuille y est entièrement consacrée.`
+      ),
       kind: "ok",
     });
   }
@@ -1246,8 +1304,14 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     goTo({ sessionNumber: nextSession });
     setToast({
       msg: hasDistribution
-        ? `تم اختيار ${sessionLabel(nextSession)} — المحتوى من توزيع الأسبوع، واليوم مستقل عن الحصة.`
-        : `تم اختيار ${sessionLabel(nextSession)} — لا توجد حصة مقابلة في توزيع المادة؛ اكتب الموضوع يدويًا أو بدّل مادة الحصة.`,
+        ? t(
+            `تم اختيار ${sessionLabel(nextSession)} — المحتوى من توزيع الأسبوع، واليوم مستقل عن الحصة.`,
+            `${sessionTextInLang(nextSession, lang)} sélectionnée — le contenu vient de la répartition hebdomadaire et le jour est indépendant de la séance.`
+          )
+        : t(
+            `تم اختيار ${sessionLabel(nextSession)} — لا توجد حصة مقابلة في توزيع المادة؛ اكتب الموضوع يدويًا أو بدّل مادة الحصة.`,
+            `${sessionTextInLang(nextSession, lang)} sélectionnée — aucune séance correspondante dans la répartition de la matière ; rédigez le sujet manuellement ou changez la matière de la séance.`
+          ),
       kind: "ok",
     });
   }
@@ -1262,7 +1326,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
       writeStorage(draftsKey, draftsRef.current);
     }
     setToast({
-      msg: `تم تغيير اليوم التربوي إلى ${dayLabel}؛ موضوع الحصة لم يتغيّر.`,
+      msg: t(
+        `تم تغيير اليوم التربوي إلى ${dayLabel}؛ موضوع الحصة لم يتغيّر.`,
+        `Jour pédagogique changé en ${dayLabel} ; le sujet de la séance ne change pas.`
+      ),
       kind: "ok",
     });
   }
@@ -1409,12 +1476,26 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
         selection,
         currentLesson.sessionNumber ?? selection.sessionNumber
       );
+      const nextSubjectName = subjectNameInLang(
+        code,
+        subjectNameFor(catalog, code),
+        lang
+      );
       setToast({
         msg: extra
-          ? `تم اختيار ${subjectNameFor(catalog, code)} لهذه الحصة؛ المادة بلا توزيع دروس، فاكتب الموضوع والأهداف والمراحل إن أردت.`
+          ? t(
+              `تم اختيار ${nextSubjectName} لهذه الحصة؛ المادة بلا توزيع دروس، فاكتب الموضوع والأهداف والمراحل إن أردت.`,
+              `${nextSubjectName} sélectionnée pour cette séance ; la matière n'a pas de répartition de leçons, rédigez le sujet, les objectifs et les étapes si vous le souhaitez.`
+            )
           : snapshot.hasSource
-            ? `تم اختيار ${subjectNameFor(catalog, code)} لهذه الحصة؛ حُدّث الموضوع والمكون من التوزيع.`
-            : `تم اختيار ${subjectNameFor(catalog, code)} لهذه الحصة؛ لا توجد حصة مقابلة في توزيع المادة لهذا الرقم، فاكتب الموضوع يدويًا.`,
+            ? t(
+                `تم اختيار ${nextSubjectName} لهذه الحصة؛ حُدّث الموضوع والمكون من التوزيع.`,
+                `${nextSubjectName} sélectionnée pour cette séance ; le sujet et la composante ont été mis à jour depuis la répartition.`
+              )
+            : t(
+                `تم اختيار ${nextSubjectName} لهذه الحصة؛ لا توجد حصة مقابلة في توزيع المادة لهذا الرقم، فاكتب الموضوع يدويًا.`,
+                `${nextSubjectName} sélectionnée pour cette séance ; aucune séance correspondante dans la répartition pour ce numéro, rédigez le sujet manuellement.`
+              ),
         kind: "ok",
       });
     }
@@ -1617,7 +1698,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
       setTtSource(null);
     }
     setMemo(buildMemo(catalog, selection, profile));
-    setToast({ msg: "أُعيد توليد المذكرة من التوزيع.", kind: "ok" });
+    setToast({
+      msg: t("أُعيد توليد المذكرة من التوزيع.", "Fiche régénérée depuis la répartition."),
+      kind: "ok",
+    });
   }
 
   /* ==================== التوليد من استعمال الزمن ==================== */
@@ -1683,7 +1767,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     setTtSource({ dayKey, dateIso });
     setMemo(built);
     setTtPickerOpen(false);
-    setToast({ msg: "تم توليد المذكرة من استعمال الزمن.", kind: "ok" });
+    setToast({
+      msg: t("تم توليد المذكرة من استعمال الزمن.", "Fiche générée depuis l'emploi du temps."),
+      kind: "ok",
+    });
   }
 
   /** فتح مسودة مولّدة محفوظة (من قائمة اللوحة) دون إعادة توليد.
@@ -1700,7 +1787,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     setTtSource({ dayKey, dateIso });
     setMemo(stored);
     setTtPickerOpen(false);
-    setToast({ msg: "فُتحت المذكرة المولّدة المحفوظة.", kind: "ok" });
+    setToast({
+      msg: t("فُتحت المذكرة المولّدة المحفوظة.", "Fiche générée enregistrée ouverte."),
+      kind: "ok",
+    });
   }
 
   /** الخروج اليدوي من وضع المصدر: حفظ المولّدة ثم تحميل مسودة الاختيار الحالي. */
@@ -1712,12 +1802,21 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
     setTtSource(null);
     const stored = storedDraftFor(catalog, draftsRef.current, selection, true);
     setMemo(stored ?? buildMemo(catalog, selection, profile));
-    setToast({ msg: "عادت الأداة إلى الاختيار اليدوي.", kind: "ok" });
+    setToast({
+      msg: t("عادت الأداة إلى الاختيار اليدوي.", "L'outil est revenu à la sélection manuelle."),
+      kind: "ok",
+    });
   }
 
   function saveNow() {
     persistCurrent();
-    setToast({ msg: "تم حفظ المذكرة والملف الشخصي على هذا المتصفح.", kind: "ok" });
+    setToast({
+      msg: t(
+        "تم حفظ المذكرة والملف الشخصي على هذا المتصفح.",
+        "Fiche et profil enregistrés dans ce navigateur."
+      ),
+      kind: "ok",
+    });
   }
 
   function printNow() {
@@ -1805,29 +1904,31 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
   }));
 
   return (
-    <div className="memo-app">
+    <div className={cx("memo-app", isFr && "memo-fr")} dir={isFr ? "ltr" : "rtl"} lang={isFr ? "fr" : "ar"}>
       <section className="memo-hero">
         <div className="memo-hero-inner">
           <div className="memo-hero-copy">
             <span className="memo-badge">
-              <Sparkles className="h-3.5 w-3.5" /> جديد · التعليم الصريح
+              <Sparkles className="h-3.5 w-3.5" /> {t("جديد · التعليم الصريح", "Nouveau · Enseignement explicite")}
             </span>
-            <h1>المذكرة اليومية الاحترافية</h1>
+            <h1>{t("المذكرة اليومية الاحترافية", "Fiche quotidienne professionnelle")}</h1>
             <p className="memo-hero-sub">
-              من التوزيع الرسمي للمادة إلى مذكرة يومية منظمة، قابلة للتعديل وجاهزة
-              للطباعة على صفحة A4 واحدة.
+              {t(
+                "من التوزيع الرسمي للمادة إلى مذكرة يومية منظمة، قابلة للتعديل وجاهزة للطباعة على صفحة A4 واحدة.",
+                "De la répartition officielle de la matière à une fiche quotidienne organisée, modifiable et prête à imprimer sur une seule page A4."
+              )}
             </p>
             <div className="memo-hero-points">
-              <span><CheckCircle2 className="h-3.5 w-3.5" /> موضوع الدرس من التوزيع</span>
-              <span><CheckCircle2 className="h-3.5 w-3.5" /> مادة مستقلة لكل حصة</span>
-              <span><CheckCircle2 className="h-3.5 w-3.5" /> حقول تُكتب بيدك</span>
-              <span><CheckCircle2 className="h-3.5 w-3.5" /> طباعة عربية RTL</span>
+              <span><CheckCircle2 className="h-3.5 w-3.5" /> {t("موضوع الدرس من التوزيع", "Sujet issu de la répartition")}</span>
+              <span><CheckCircle2 className="h-3.5 w-3.5" /> {t("مادة مستقلة لكل حصة", "Matière propre à chaque séance")}</span>
+              <span><CheckCircle2 className="h-3.5 w-3.5" /> {t("حقول تُكتب بيدك", "Champs à remplir librement")}</span>
+              <span><CheckCircle2 className="h-3.5 w-3.5" /> {t("طباعة عربية RTL", "Impression arabe RTL ou française LTR")}</span>
             </div>
             <div className="memo-hero-stats">
-              <div><b>{stats.levels}</b><span>مستويات</span></div>
-              <div><b>{stats.stages}</b><span>مراحل</span></div>
-              <div><b>{stats.weeks}</b><span>أسبوعًا</span></div>
-              <div><b>{stats.lessons}</b><span>عبارة درس</span></div>
+              <div><b>{stats.levels}</b><span>{t("مستويات", "niveaux")}</span></div>
+              <div><b>{stats.stages}</b><span>{t("مراحل", "étapes")}</span></div>
+              <div><b>{stats.weeks}</b><span>{t("أسبوعًا", "semaines")}</span></div>
+              <div><b>{stats.lessons}</b><span>{t("عبارة درس", "libellés de leçons")}</span></div>
             </div>
           </div>
           <div className="memo-hero-art" aria-hidden="true">
@@ -1859,19 +1960,20 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
         <div className="memo-toolbar-inner">
           <div className="memo-toolbar-title">
             <span className="memo-live-dot" />
-            اختيار سريع
+            {t("اختيار سريع", "Sélection rapide")}
           </div>
 
           <div className="memo-selectors">
             <div className="memo-select memo-select-levels">
               <span>
-                المستويات المدرّسة
-                <em>يمكن اختيار مستوى واحد أو أكثر</em>
+                {t("المستويات المدرّسة", "Niveaux enseignés")}
+                <em>{t("يمكن اختيار مستوى واحد أو أكثر", "Un ou plusieurs niveaux")}</em>
               </span>
-              <div className="memo-level-chips" role="group" aria-label="المستويات المدرّسة">
+              <div className="memo-level-chips" role="group" aria-label={t("المستويات المدرّسة", "Niveaux enseignés")}>
                 {allLevels.map((item) => {
                   const selected = selection.levels.includes(item.level);
                   const active = selection.level === item.level;
+                  const label = levelLabelInLang(item.level, item.label, lang);
                   return (
                     <button
                       key={item.level}
@@ -1886,17 +1988,17 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                       title={
                         active && selected
                           ? selection.levels.length > 1
-                            ? `إلغاء اختيار ${item.label}`
-                            : `${item.label} — المستوى الوحيد المختار`
+                            ? t(`إلغاء اختيار ${label}`, `Retirer ${label}`)
+                            : t(`${label} — المستوى الوحيد المختار`, `${label} — seul niveau sélectionné`)
                           : selected
-                            ? `تحرير مذكرة ${item.label}`
-                            : `إضافة ${item.label}`
+                            ? t(`تحرير مذكرة ${label}`, `Modifier la fiche ${label}`)
+                            : t(`إضافة ${label}`, `Ajouter ${label}`)
                       }
                     >
                       <span className="memo-level-chip-mark" aria-hidden="true">
                         {selected ? <Check className="h-3 w-3" /> : null}
                       </span>
-                      {item.label}
+                      {label}
                     </button>
                   );
                 })}
@@ -1905,8 +2007,8 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
 
             <div className="memo-select memo-select-groups">
               <span>
-                الأفواج المدرّسة
-                <em>فوج واحد أو أكثر لكل مستوى</em>
+                {t("الأفواج المدرّسة", "Groupes enseignés")}
+                <em>{t("فوج واحد أو أكثر لكل مستوى", "Un ou plusieurs groupes par niveau")}</em>
               </span>
               <div className="memo-group-levels">
                 {assignedLevels.map((levelItem) => {
@@ -1922,18 +2024,20 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                     ...DEFAULT_GROUP_LABELS,
                     ...extraGroups,
                   ];
+                  const levelName = levelLabelInLang(levelItem.level, levelItem.label, lang);
                   return (
                     <div className="memo-group-level" key={levelItem.level}>
                       <span className="memo-group-level-name">
-                        {levelItem.label}
+                        {levelName}
                       </span>
                       <div
                         className="memo-group-chips"
                         role="group"
-                        aria-label={`أفواج ${levelItem.label}`}
+                        aria-label={t(`أفواج ${levelName}`, `Groupes ${levelName}`)}
                       >
                         {groupChoices.map((label) => {
                           const selected = selectedGroups.includes(label);
+                          const groupText = groupLabelInLang(label, lang);
                           return (
                             <button
                               key={label}
@@ -1948,8 +2052,8 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                               aria-pressed={selected}
                               title={
                                 selected
-                                  ? `إزالة ${label} من ${levelItem.label}`
-                                  : `إضافة ${label} إلى ${levelItem.label}`
+                                  ? t(`إزالة ${groupText} من ${levelName}`, `Retirer ${groupText} de ${levelName}`)
+                                  : t(`إضافة ${groupText} إلى ${levelName}`, `Ajouter ${groupText} à ${levelName}`)
                               }
                             >
                               <span
@@ -1958,7 +2062,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                               >
                                 {selected ? <Check className="h-3 w-3" /> : null}
                               </span>
-                              {label}
+                              {groupText}
                             </button>
                           );
                         })}
@@ -1982,14 +2086,14 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                                   [levelItem.level]: event.target.value,
                                 }))
                               }
-                              placeholder="اسم الفوج"
-                              aria-label={`اسم فوج جديد لـ${levelItem.label}`}
+                              placeholder={t("اسم الفوج", "Nom du groupe")}
+                              aria-label={t(`اسم فوج جديد لـ${levelName}`, `Nom d'un nouveau groupe pour ${levelName}`)}
                             />
                             <button
                               type="submit"
                               className="memo-group-add-confirm"
-                              title="إضافة الفوج"
-                              aria-label="إضافة الفوج"
+                              title={t("إضافة الفوج", "Ajouter le groupe")}
+                              aria-label={t("إضافة الفوج", "Ajouter le groupe")}
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
@@ -1997,8 +2101,8 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                               type="button"
                               className="memo-group-add-cancel"
                               onClick={() => setGroupEditor(null)}
-                              title="إلغاء"
-                              aria-label="إلغاء إضافة الفوج"
+                              title={t("إلغاء", "Annuler")}
+                              aria-label={t("إلغاء إضافة الفوج", "Annuler l'ajout du groupe")}
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -2008,10 +2112,10 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                             type="button"
                             className="memo-group-add"
                             onClick={() => setGroupEditor(levelItem.level)}
-                            title={`إضافة فوج آخر إلى ${levelItem.label}`}
+                            title={t(`إضافة فوج آخر إلى ${levelName}`, `Ajouter un groupe à ${levelName}`)}
                           >
                             <Plus className="h-3.5 w-3.5" />
-                            فوج
+                            {t("فوج", "Groupe")}
                           </button>
                         )}
                       </div>
@@ -2021,8 +2125,20 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
               </div>
             </div>
 
+            <label className="memo-select memo-select-lang">
+              <span>{t("لغة المذكرة", "Langue de la fiche")}</span>
+              <select
+                value={lang}
+                onChange={(event) => setLang(event.target.value as MemoLanguage)}
+                aria-label={t("لغة المذكرة", "Langue de la fiche")}
+              >
+                <option value="ar">العربية</option>
+                <option value="fr">Français</option>
+              </select>
+            </label>
+
             <label className="memo-select memo-select-period">
-              <span>الفترة</span>
+              <span>{t("الفترة", "Période")}</span>
               <select
                 value={selection.period}
                 onChange={(event) => changePeriod(event.target.value as MemoBlock)}
@@ -2032,35 +2148,35 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                   .sort((a, b) => a.order - b.order)
                   .map((block) => (
                     <option key={block.key} value={block.key}>
-                      {block.label_ar}
+                      {isFr ? block.label_fr || block.label_ar : block.label_ar}
                     </option>
                   ))}
               </select>
             </label>
 
             <label className="memo-select">
-              <span>المرحلة</span>
+              <span>{t("المرحلة", "Étape")}</span>
               <select
                 value={stage.id}
                 onChange={(event) => changeStage(event.target.value)}
               >
-                {level.stages.map((item) => (
+                {level.stages.map((item, index) => (
                   <option key={item.id} value={item.id}>
-                    {displayStageTitle(item.title_ar)}
+                    {stageOptionLabelInLang(item, index, lang)}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className="memo-select">
-              <span>الأسبوع</span>
+              <span>{t("الأسبوع", "Semaine")}</span>
               <select
                 value={week.weekNumber}
                 onChange={(event) => changeWeek(Number(event.target.value))}
               >
                 {stage.weeks.map((item) => (
                   <option key={item.weekNumber} value={item.weekNumber}>
-                    {item.title_ar}
+                    {weekOptionLabelInLang(item, lang)}
                   </option>
                 ))}
               </select>
@@ -2068,13 +2184,13 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
 
             <div className="memo-select memo-select-session">
               <span>
-                الحصة
-                <em>حسب استعمال الزمن</em>
+                {t("الحصة", "Séance")}
+                <em>{t("حسب استعمال الزمن", "Selon l'emploi du temps")}</em>
               </span>
               <div
                 className="memo-session-chips"
                 role="group"
-                aria-label="الحصة حسب استعمال الزمن"
+                aria-label={t("الحصة حسب استعمال الزمن", "Séance selon l'emploi du temps")}
               >
                 {sessionNumbers.map((sessionNumber) => (
                   <button
@@ -2086,8 +2202,11 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                     )}
                     onClick={() => changeSession(sessionNumber)}
                     aria-pressed={selection.sessionNumber === sessionNumber}
-                    aria-label={sessionLabel(sessionNumber)}
-                    title={`${sessionLabel(sessionNumber)} — موضوعها من توزيع الأسبوع`}
+                    aria-label={sessionTextInLang(sessionNumber, lang)}
+                    title={t(
+                      `${sessionLabel(sessionNumber)} — موضوعها من توزيع الأسبوع`,
+                      `${sessionTextInLang(sessionNumber, lang)} — sujet issu de la répartition hebdomadaire`
+                    )}
                   >
                     {sessionNumber}
                   </button>
@@ -2097,15 +2216,15 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
 
             <label className="memo-select memo-select-day">
               <span>
-                اليوم التربوي
-                <em>للترويسة فقط</em>
+                {t("اليوم التربوي", "Jour pédagogique")}
+                <em>{t("للترويسة فقط", "Pour l'en-tête uniquement")}</em>
               </span>
               <select
-                value={memo?.day || ""}
+                value={(viewMemo ?? memo)?.day || ""}
                 onChange={(event) => changeDay(event.target.value)}
               >
-                <option value="">— اختر اليوم التربوي —</option>
-                {STUDY_DAY_OPTIONS.map((label) => (
+                <option value="">{t("— اختر اليوم التربوي —", "— Choisir le jour pédagogique —")}</option>
+                {studyDayOptionsInLang(lang).map((label) => (
                   <option key={label} value={label}>
                     {label}
                   </option>
@@ -2121,15 +2240,15 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
               onClick={openTtPicker}
             >
               <CalendarClock className="h-4 w-4" />
-              من استعمال الزمن
+              {t("من استعمال الزمن", "Depuis l'emploi du temps")}
             </button>
             <button type="button" className="memo-btn memo-btn-ghost" onClick={saveNow}>
               <Save className="h-4 w-4" />
-              حفظ
+              {t("حفظ", "Enregistrer")}
             </button>
             <button type="button" className="memo-btn memo-btn-primary" onClick={printNow}>
               <Printer className="h-4 w-4" />
-              طباعة A4
+              {t("طباعة A4", "Imprimer A4")}
             </button>
           </div>
         </div>
@@ -2158,11 +2277,12 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                 onDuplicateLesson={duplicateLesson}
                 onMoveLesson={moveLesson}
                 onReset={resetMemo}
+                lang={lang}
               />
             ) : (
               <section className="memo-panel memo-loading">
                 <Loader2 className="h-6 w-6 animate-spin" />
-                <p>جارٍ تجهيز المذكرة…</p>
+                <p>{t("جارٍ تجهيز المذكرة…", "Préparation de la fiche…")}</p>
               </section>
             )}
 
@@ -2173,19 +2293,24 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                     <FileText className="h-4 w-4" />
                   </span>
                   <div>
-                    <h2>معاينة الوثيقة</h2>
-                    <p>هكذا ستظهر المذكرة عند الطباعة على ورق A4.</p>
+                    <h2>{t("معاينة الوثيقة", "Aperçu du document")}</h2>
+                    <p>
+                      {t(
+                        "هكذا ستظهر المذكرة عند الطباعة على ورق A4.",
+                        "Voici l'aspect de la fiche à l'impression sur papier A4."
+                      )}
+                    </p>
                   </div>
                 </div>
                 <div className="memo-preview-actions">
-                  <span className="memo-paper-pill">A4 · 210 × 297 مم</span>
+                  <span className="memo-paper-pill">A4 · 210 × 297 {t("مم", "mm")}</span>
                   <button
                     type="button"
                     className="memo-btn memo-btn-soft"
                     onClick={printNow}
                   >
                     <Printer className="h-4 w-4" />
-                    طباعة
+                    {t("طباعة", "Imprimer")}
                   </button>
                 </div>
               </div>
@@ -2193,6 +2318,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
                 <SheetPreview
                   memo={viewMemo ?? memo}
                   template={catalog.template}
+                  lang={lang}
                 />
               ) : null}
             </section>
@@ -2211,6 +2337,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
             onGo={goToFromMap}
             onAddSession={addFromSession}
             isAdded={isAdded}
+            lang={lang}
           />
         </div>
 
@@ -2218,12 +2345,13 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
           <div>
             <BookOpenCheck className="h-4 w-4" />
             <p>
-              عبارات الدروس منقولة من ملفات التوزيع المرفقة. الأهداف والأنشطة والوسائل
-              والتقويم حقول فارغة يكتبها الأستاذ(ة)، ولم تُضف إليها أي معلومات غير
-              موجودة في المصدر.
+              {t(
+                "عبارات الدروس منقولة من ملفات التوزيع المرفقة. الأهداف والأنشطة والوسائل والتقويم حقول فارغة يكتبها الأستاذ(ة)، ولم تُضف إليها أي معلومات غير موجودة في المصدر.",
+                "Les intitulés des leçons proviennent des fichiers de répartition joints. Les objectifs, activités, supports et évaluation sont des champs libres remplis par l'enseignant(e), sans aucune information ajoutée absente de la source."
+              )}
             </p>
           </div>
-          <span>Modaris Pro · التعليم الصريح</span>
+          <span>Modaris Pro · {t("التعليم الصريح", "Enseignement explicite")}</span>
         </div>
       </main>
 
@@ -2246,13 +2374,13 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
         <div className="memo-tt-badge" role="status">
           <CalendarClock className="h-4 w-4" />
           <span>
-            مولّدة من استعمال الزمن —{" "}
+            {t("مولّدة من استعمال الزمن —", "Générée depuis l'emploi du temps —")}{" "}
             {(catalog.config.weekDays ?? []).find((day) => day.key === ttSource.dayKey)
-              ?.label_ar ?? ttSource.dayKey}{" "}
+              ?.[isFr ? "label_fr" : "label_ar"] ?? ttSource.dayKey}{" "}
             · {ttSource.dateIso}
           </span>
           <button type="button" className="memo-tt-badge-exit" onClick={exitTtMode}>
-            عودة للاختيار اليدوي
+            {t("عودة للاختيار اليدوي", "Retour à la sélection manuelle")}
           </button>
         </div>
       )}
@@ -2275,6 +2403,7 @@ export default function DailyMemoApp({ catalog }: { catalog: Catalog }) {
               <MemoSheet
                 memo={viewMemo ?? memo}
                 template={catalog.template}
+                lang={lang}
               />
             </div>,
             document.body

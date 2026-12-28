@@ -642,5 +642,18 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
 
+/* ============ النسخة الفرنسية (LTR) لمذكرة الأسبوع ============ */
+.wm-app[dir="ltr"] {
+  direction: ltr;
+}
+.wm-fr .wm-raida-toggle::after {
+  content: "Afficher la carte";
+}
+.wm-fr .wm-raida[open] .wm-raida-toggle::after {
+  content: "Masquer la carte";
+}
+.wm-toolbar .wm-lang-select {
+  min-width: 88px;
 }

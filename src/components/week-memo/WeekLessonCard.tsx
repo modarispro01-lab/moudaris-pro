@@ -8,6 +8,13 @@
 import { useState } from "react";
 import type { LessonDoc } from "@/components/workspace/types";
 import { findRaidaMindMap } from "@/lib/raida-mind-maps";
+import {
+  levelLabelInLang,
+  localizeMetaValue,
+  subjectNameInLang,
+  tr,
+  type MemoLanguage,
+} from "@/lib/memo-language";
 import RaidaPrintPortal from "./RaidaPrintPortal";
 
 export interface WeekLessonCardProps {
@@ -20,30 +27,8 @@ export interface WeekLessonCardProps {
   weekNumber: number;
   /** إرسال التعديل للأعلى — يُحفظ فوراً في مساحة العمل */
   onChange: (patch: Partial<LessonDoc>) => void;
-}
-
-/** حقل نصي مضبوط موحّد */
-function Field({
-  label,
-  value,
-  onChange,
-  textarea,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  textarea?: boolean;
-}) {
-  return (
-    <div className="wm-field">
-      <label>{label}</label>
-      {textarea ? (
-        <textarea value={value} rows={2} onChange={(e) => onChange(e.target.value)} />
-      ) : (
-        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} />
-      )}
-    </div>
-  );
+  /** لغة المذكرة: العربية أو الفرنسية */
+  lang?: MemoLanguage;
 }
 
 export default function WeekLessonCard({
@@ -52,7 +37,10 @@ export default function WeekLessonCard({
   stageIndex,
   weekNumber,
   onChange,
+  lang = "ar",
 }: WeekLessonCardProps) {
+  const isFr = lang === "fr";
+  const t = (ar: string, fr: string) => tr(lang, ar, fr);
   /* الخطاطة الرسمية للمدرسة الرائدة (المواد الأربعة — المرحلتان الثانية والثالثة) */
   const raidaMap = findRaidaMindMap({
     subjectCode: lesson.subjectCode,
@@ -65,26 +53,44 @@ export default function WeekLessonCard({
   });
   const [printMapOpen, setPrintMapOpen] = useState(false);
 
+  const levelText = levelLabelInLang(lesson.levelNumber, lesson.levelLabel, lang);
+  const groupText = localizeMetaValue(lesson.groupLabel || "", lang);
+  const displaySubject = subjectNameInLang(lesson.subjectCode, subjectName, lang);
+  const raidaTitle = isFr ? "Carte mentale de la séance" : "الخريطة الذهنية للحصة";
+  const raidaMeta = isFr
+    ? `${levelLabelInLang(lesson.levelNumber, raidaMap?.levelLabel, lang)} · Séance ${lesson.sessionNumber} · Semaine ${weekNumber} · Étape ${stageIndex + 2}`
+    : raidaMap
+      ? `${raidaMap.levelLabel} · الحصة ${raidaMap.sessionNumber} · ${raidaMap.weekLabel} · ${raidaMap.stageLabel}`
+      : "";
+  const raidaAlt =
+    raidaMap?.status === "found"
+      ? isFr
+        ? `Carte mentale — ${displaySubject} — ${levelText} — Séance ${lesson.sessionNumber} — Semaine ${weekNumber} — Étape ${stageIndex + 2}`
+        : raidaMap.alt
+      : "";
+
   return (
     <article className="wm-card">
       <div className="wm-card-head">
-        <span className="wm-subject">{subjectName || "مادة"}</span>
-        <span className="wm-component">{lesson.component || "—"}</span>
-        <span className="wm-badge">الحصة {lesson.sessionNumber}</span>
-        <span className="wm-badge wm-soft">{lesson.levelLabel}</span>
+        <span className="wm-subject">{displaySubject || t("مادة", "Matière")}</span>
+        <span className="wm-component">{localizeMetaValue(lesson.component || "", lang) || "—"}</span>
+        <span className="wm-badge">{t(`الحصة ${lesson.sessionNumber}`, `Séance ${lesson.sessionNumber}`)}</span>
+        <span className="wm-badge wm-soft">{levelText}</span>
         {lesson.groupLabel ? (
-          <span className="wm-badge wm-soft">{lesson.groupLabel}</span>
+          <span className="wm-badge wm-soft">{groupText}</span>
         ) : null}
-        {lesson.edited ? <span className="wm-badge wm-soft">مُعدَّلة</span> : null}
+        {lesson.edited ? <span className="wm-badge wm-soft">{t("مُعدَّلة", "modifiée")}</span> : null}
       </div>
 
       {lesson.breakMinutes > 0 ? (
-        <div className="wm-break">استراحة بعدها: {lesson.breakMinutes} د</div>
+        <div className="wm-break">
+          {t(`استراحة بعدها: ${lesson.breakMinutes} د`, `Pause après : ${lesson.breakMinutes} min`)}
+        </div>
       ) : null}
 
       <div className="wm-grid">
         <div className="wm-field">
-          <label>من</label>
+          <label>{t("من", "De")}</label>
           <input
             type="text"
             value={lesson.timeFrom}
@@ -92,7 +98,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field">
-          <label>إلى</label>
+          <label>{t("إلى", "À")}</label>
           <input
             type="text"
             value={lesson.timeTo}
@@ -100,15 +106,15 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field">
-          <label>الفوج</label>
+          <label>{t("الفوج", "Groupe")}</label>
           <input
             type="text"
-            value={lesson.groupLabel}
+            value={isFr ? groupText : lesson.groupLabel}
             onChange={(e) => onChange({ groupLabel: e.target.value })}
           />
         </div>
         <div className="wm-field">
-          <label>المحور / المكون</label>
+          <label>{t("المحور / المكون", "Axe / Composante")}</label>
           <input
             type="text"
             value={lesson.component}
@@ -116,7 +122,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field wm-wide">
-          <label>الموضوع</label>
+          <label>{t("الموضوع", "Sujet")}</label>
           <textarea
             value={lesson.topic}
             rows={2}
@@ -124,7 +130,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field wm-wide">
-          <label>الأهداف</label>
+          <label>{t("الأهداف", "Objectifs")}</label>
           <textarea
             value={lesson.objectives}
             rows={2}
@@ -132,7 +138,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field wm-wide">
-          <label>المراحل</label>
+          <label>{t("المراحل", "Étapes")}</label>
           <textarea
             value={lesson.stages}
             rows={2}
@@ -140,7 +146,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field wm-wide">
-          <label>الوسائل</label>
+          <label>{t("الوسائل", "Supports")}</label>
           <textarea
             value={lesson.materials ?? ""}
             rows={2}
@@ -148,7 +154,7 @@ export default function WeekLessonCard({
           />
         </div>
         <div className="wm-field wm-wide">
-          <label>ملاحظات</label>
+          <label>{t("ملاحظات", "Notes")}</label>
           <textarea
             value={lesson.note ?? ""}
             rows={2}
@@ -157,36 +163,32 @@ export default function WeekLessonCard({
         </div>
       </div>
 
-      {/* ===== الخريطة الذهنية الرسمية للمدرسة الرائدة (الرياضيات) ===== */}
+      {/* ===== الخريطة الذهنية الرسمية للمدرسة الرائدة ===== */}
       {raidaMap?.status === "found" ? (
         <details className="wm-raida">
           <summary>
-            <span className="wm-raida-title">الخريطة الذهنية للحصة</span>
-            <span className="wm-raida-meta">
-              {raidaMap.levelLabel} · الحصة {raidaMap.sessionNumber} · {raidaMap.weekLabel} · {raidaMap.stageLabel}
-            </span>
-            <span className="wm-raida-tag">المدرسة الرائدة</span>
+            <span className="wm-raida-title">{raidaTitle}</span>
+            <span className="wm-raida-meta">{raidaMeta}</span>
+            <span className="wm-raida-tag">{t("المدرسة الرائدة", "École Pionnière")}</span>
             <span className="wm-raida-toggle" aria-hidden="true" />
           </summary>
           <div className="wm-raida-body">
             <img
               className="wm-raida-img"
               src={raidaMap.src}
-              alt={raidaMap.alt}
+              alt={raidaAlt}
               loading="lazy"
               decoding="async"
             />
             <div className="wm-raida-foot">
-              <span className="wm-raida-source">
-                {raidaMap.alt}
-              </span>
+              <span className="wm-raida-source">{raidaAlt}</span>
               <div className="wm-raida-actions">
                 <button
                   type="button"
                   className="wm-raida-print"
                   onClick={() => setPrintMapOpen(true)}
                 >
-                  طباعة الخريطة
+                  {t("طباعة الخريطة", "Imprimer la carte")}
                 </button>
                 <a
                   className="wm-raida-link"
@@ -194,7 +196,7 @@ export default function WeekLessonCard({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  فتح بحجم كامل
+                  {t("فتح بحجم كامل", "Ouvrir en grand")}
                 </a>
               </div>
             </div>
@@ -202,15 +204,19 @@ export default function WeekLessonCard({
         </details>
       ) : raidaMap?.status === "missing" ? (
         <div className="wm-raida wm-raida-missing">
-          <span className="wm-raida-title">الخريطة الذهنية للحصة</span>
-          <span className="wm-raida-meta">
-            {raidaMap.levelLabel} · الحصة {raidaMap.sessionNumber} · {raidaMap.weekLabel} · {raidaMap.stageLabel}
-          </span>
-          <span className="wm-raida-tag">المدرسة الرائدة</span>
+          <span className="wm-raida-title">{raidaTitle}</span>
+          <span className="wm-raida-meta">{raidaMeta}</span>
+          <span className="wm-raida-tag">{t("المدرسة الرائدة", "École Pionnière")}</span>
           <span className="wm-raida-note">
             {raidaMap.reason === "notice"
-              ? "هذه الحصة موثقة كتنبيه مصدر في الملف الرسمي — لا تتوفر لها خطاطة بعد."
-              : "الخطاطة الذهنية لهذه الحصة غير متوفرة في الملفات الرسمية بعد."}
+              ? t(
+                  "هذه الحصة موثقة كتنبيه مصدر في الملف الرسمي — لا تتوفر لها خطاطة بعد.",
+                  "Cette séance est documentée comme une notice de source dans le fichier officiel — aucune carte n'est encore disponible."
+                )
+              : t(
+                  "الخطاطة الذهنية لهذه الحصة غير متوفرة في الملفات الرسمية بعد.",
+                  "La carte mentale de cette séance n'est pas encore disponible dans les fichiers officiels."
+                )}
           </span>
         </div>
       ) : null}
@@ -219,7 +225,7 @@ export default function WeekLessonCard({
       <RaidaPrintPortal
         pages={
           printMapOpen && raidaMap?.status === "found"
-            ? [{ key: raidaMap.src, src: raidaMap.src, alt: raidaMap.alt }]
+            ? [{ key: raidaMap.src, src: raidaMap.src, alt: raidaAlt }]
             : null
         }
         onDone={() => setPrintMapOpen(false)}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import MemoSheet from "./MemoSheet";
 import type { MemoState, TemplateConfig } from "./types";
+import type { MemoLanguage } from "@/lib/memo-language";
 
 const MM_TO_PX = 96 / 25.4;
 const SHEET_WIDTH = 210 * MM_TO_PX;
@@ -10,9 +11,11 @@ const SHEET_WIDTH = 210 * MM_TO_PX;
 export default function SheetPreview({
   memo,
   template,
+  lang = "ar",
 }: {
   memo: MemoState;
   template: TemplateConfig;
+  lang?: MemoLanguage;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -49,7 +52,7 @@ export default function SheetPreview({
         ref={sheetRef}
         style={{ transform: `scale(${scale})` }}
       >
-        <MemoSheet memo={memo} template={template} />
+        <MemoSheet memo={memo} template={template} lang={lang} />
       </div>
     </div>
   );

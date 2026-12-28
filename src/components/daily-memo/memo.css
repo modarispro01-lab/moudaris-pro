@@ -3756,3 +3756,39 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+/* ============================================================
+   النسخة الفرنسية للمذكرة (LTR) — الورقة والمحرر
+   ============================================================ */
+.memo-sheet[dir="ltr"] {
+  direction: ltr;
+  font-family: "Segoe UI", "Tahoma", "Tajawal", sans-serif;
+}
+.memo-sheet[dir="ltr"] .ms-block em {
+  float: right;
+}
+.memo-sheet[dir="ltr"] .ms-holiday {
+  border-right-width: 0.35mm;
+  border-left-width: 1.2mm;
+}
+.memo-sheet[dir="ltr"] .ms-identity span {
+  text-align: left;
+}
+.memo-app[dir="ltr"] .memo-stage-switch .memo-icon-btn svg,
+.memo-app[dir="ltr"] .memo-toolbar svg {
+  transform: none;
+}
+/* في الفرنسية (LTR): سهم القائمة على اليمين والنص يبدأ من اليسار */
+.memo-app[dir="ltr"] .memo-select select {
+  padding: 0 30px 0 10px;
+  background-position:
+    calc(100% - 17px) calc(50% - 1px),
+    calc(100% - 12px) calc(50% - 1px);
+}
+.memo-app[dir="ltr"] .memo-select-day select {
+  min-width: 190px;
+}
+.memo-editor[dir="ltr"] .memo-field-label,
+.memo-editor[dir="ltr"] .memo-field-hint {
+  text-align: left;
+}
