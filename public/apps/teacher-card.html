@@ -6,18 +6,141 @@
 <title>البطاقة الشخصية للأستاذ (عربية / فرنسية) | Modaris Pro</title>
 <link rel="stylesheet" href="shared/mp-toolkit.css">
 <style>
-  .tc-page{ min-height: 269mm; border: 3px solid var(--t); border-radius: 6px; padding: 12mm; }
-  .tc-head{ display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--t); padding-bottom: 10px; margin-bottom: 16px; }
-  .tc-head .kingdom{ font-size: 13px; font-weight: 800; color: var(--t); line-height: 1.9; }
-  .tc-photo{ width: 34mm; height: 42mm; border: 2px dashed var(--t); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--t); font-size: 11px; text-align: center; flex: 0 0 auto; }
-  .tc-title{ text-align: center; background: var(--t); color: #fff; font-size: 24px; font-weight: 800; border-radius: 10px; padding: 9px; margin-bottom: 18px; }
-  .tc-group{ font-size: 15px; font-weight: 800; color: var(--t); border-right: 5px solid var(--accent); padding-right: 10px; margin: 18px 0 8px; }
-  .mp-table td.lbl{ background: var(--t-soft); font-weight: 800; width: 32%; text-align: right; }
-  .mp-table td.val{ text-align: right; height: 30px; }
-  .tc-foot{ display: flex; justify-content: space-between; margin-top: 26px; font-size: 13px; font-weight: 700; color: var(--t); }
-  .tc-foot .sig{ border-top: 2px solid var(--t); padding-top: 6px; min-width: 32%; text-align: center; }
-  .tc-stamp{ margin-top: 16px; text-align: center; font-size: 11px; color: var(--muted); }
-  [dir="ltr"] .tc-title{ letter-spacing: .5px; }
+  /* ============================================================
+     البطاقة الشخصية للأستاذ(ة) — التصميم الرسمي (A4)
+     ألوان قابلة للتغيير عبر متغيرات --tc-* المحقونة من JS
+     ============================================================ */
+  .tc-a4 { padding: 8mm 10mm 7mm; }
+  .tc-sheet {
+    --tc-navy: #14284b;
+    --tc-green: #0e7a52;
+    --tc-gold: #c6a14b;
+    --tc-border: rgba(20, 40, 75, .16);
+    --tc-navy-soft: rgba(20, 40, 75, .05);
+    font-family: var(--font-doc);
+    color: var(--tc-navy);
+    display: flex;
+    flex-direction: column;
+    min-height: 281mm;
+  }
+
+  /* ===== الشريط العلوي ثلاثي الألوان ===== */
+  .tc-topbar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; margin-bottom: 9px; flex: 0 0 auto; }
+  .tc-topbar i { display: block; height: 100%; }
+  .tc-topbar .b-navy { background: var(--tc-navy); flex: 0 0 48%; }
+  .tc-topbar .b-gold { background: var(--tc-gold); flex: 0 0 13%; }
+  .tc-topbar .b-green { background: var(--tc-green); flex: 0 0 39%; }
+
+  /* ===== الترويسة ===== */
+  .tc-header { display: grid; grid-template-columns: minmax(0, 1fr) 218px minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 3px; }
+  .tc-side { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; min-width: 0; }
+  .tc-hline { display: flex; align-items: flex-start; gap: 3px; font-size: 12px; line-height: 1.35; min-width: 0; }
+  .tc-hline .lbl { font-weight: 800; white-space: nowrap; color: var(--tc-navy); }
+  .tc-hline .val { display: block; flex: 1; min-width: 12px; min-height: 15px; padding: 1px 3px; font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .tc-hline .val.year { color: var(--tc-green); font-weight: 800; font-size: 12px; white-space: nowrap; padding: 0 2px; }
+  .tc-center { text-align: center; min-width: 0; }
+  .tc-emblem svg { display: block; width: 36px; height: 36px; margin: 0 auto 1px; }
+  .tc-kingdom { font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--tc-navy); }
+  .tc-ministry { font-size: 10.5px; font-weight: 800; line-height: 1.5; color: var(--tc-green); margin-top: 1px; }
+
+  /* ===== شريط العنوان ===== */
+  .tc-title-wrap { text-align: center; margin: 7px 0 12px; }
+  .tc-title {
+    display: inline-block; background: var(--tc-navy); color: #fff;
+    font-size: 19px; font-weight: 800; line-height: 1.3;
+    padding: 7px 44px 8px; border-radius: 999px;
+    box-shadow: 0 3.5px 0 var(--tc-gold); letter-spacing: .2px;
+  }
+  .tc-a4[dir="ltr"] .tc-title { letter-spacing: .1px; padding: 7px 36px 8px; font-size: 18.5px; }
+
+  /* ===== الأقسام ===== */
+  .tc-sec {
+    border: 1.4px solid var(--tc-border); border-radius: 13px;
+    padding: 8px 15px 11px; margin-bottom: 9px; background: #fff;
+    box-shadow: 0 1px 3px var(--tc-navy-soft); flex: 0 0 auto;
+  }
+  .tc-sec-head { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+  .tc-badge {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--tc-green); border: 2px solid var(--tc-gold);
+    box-shadow: 0 0 0 1.5px var(--tc-green);
+    color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; margin: 1.5px;
+  }
+  .tc-sec-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.3; color: var(--tc-navy); white-space: nowrap; }
+  .tc-sec-head .rule { flex: 1; height: 1.5px; border-radius: 2px; background: var(--tc-gold); opacity: .85; margin: 0 4px; min-width: 20px; }
+  .tc-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 26px; }
+  .tc-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .tc-fld { display: flex; align-items: flex-start; gap: 3px; font-size: 12px; line-height: 1.35; min-height: 21px; min-width: 0; }
+  .tc-fld .fl { font-weight: 800; white-space: nowrap; color: var(--tc-navy); }
+  .tc-fld .fv {
+    display: block; flex: 1; min-width: 10px; min-height: 15px;
+    padding: 1px 3px;
+    font-size: 11.5px; font-weight: 500; color: var(--tc-navy); overflow-wrap: anywhere;
+  }
+
+  /* ===== جدول الشهادات ===== */
+  .tc-sec-table { padding-bottom: 9px; }
+  .tc-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 11px; }
+  .tc-table th {
+    background: var(--tc-navy); color: #fff; font-size: 11.5px; font-weight: 800;
+    padding: 4px 5px; text-align: center; border: 1px solid var(--tc-navy);
+    white-space: nowrap; line-height: 1.4;
+  }
+  .tc-table thead th:first-child { border-start-start-radius: 4px; }
+  .tc-table thead th:last-child { border-start-end-radius: 4px; }
+  .tc-table td {
+    border: 1px solid var(--tc-border); border-top: 0; padding: 2px 6px;
+    height: 21px; text-align: center; vertical-align: middle;
+    font-size: 11px; font-weight: 500; color: var(--tc-navy); overflow-wrap: anywhere; line-height: 1.35;
+  }
+  .tc-table tbody tr:nth-child(even) td { background: #f6f8fb; }
+
+  /* ===== خانات التوقيع ===== */
+  .tc-signs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 9px; padding: 0 4px; }
+  .tc-sign { text-align: center; }
+  .tc-sign .box { height: 40px; border: 1.5px dashed var(--tc-border); border-radius: 9px; margin-bottom: 5px; }
+  .tc-sign .cap { font-size: 12px; font-weight: 800; color: var(--tc-navy); line-height: 1.35; }
+
+  /* ============================================================
+     لوحة التحكم: ألوان البطاقة + محرر الشهادات
+     ============================================================ */
+  .tc-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .tc-preset {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 7px 3px; border: 1.5px solid var(--border); border-radius: 9px;
+    background: #fff; cursor: pointer; font-family: inherit; font-size: 10.5px;
+    font-weight: 700; color: #334155; line-height: 1.2; transition: .15s;
+  }
+  .tc-preset:hover { border-color: var(--primary); }
+  .tc-preset.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(18, 59, 93, .14); background: #f8fbff; }
+  .tc-dots { display: flex; gap: 3px; }
+  .tc-dots i { display: block; width: 9px; height: 9px; border-radius: 50%; }
+  .tc-color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tc-color-item { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .tc-color-item input[type="color"] {
+    width: 100%; height: 34px; padding: 2px; border: 1px solid var(--border);
+    border-radius: 8px; background: #fff; cursor: pointer;
+  }
+  .tc-reset-colors {
+    margin-top: 9px; width: 100%; padding: 8px; border: 1.5px solid var(--border);
+    border-radius: 9px; background: #fff; color: var(--muted);
+    font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .tc-reset-colors:hover { color: var(--danger); border-color: var(--danger); }
+  .tc-dip-empty {
+    font-size: 12px; color: var(--muted); background: #f8fafc;
+    border: 1px dashed var(--border); border-radius: 9px;
+    padding: 9px 10px; margin-bottom: 8px; line-height: 1.6;
+  }
+  .tc-dip-row { border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px 1px; margin-bottom: 8px; background: #fafbfc; }
+  .tc-dip-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .tc-dip-remove { border: 0; background: transparent; color: #b91c1c; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 2px 4px; }
+  .tc-add-dip {
+    width: 100%; padding: 9px; border: 1.5px dashed var(--primary); border-radius: 9px;
+    background: #fff; color: var(--primary); font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .tc-add-dip:hover { background: rgba(18, 59, 93, .05); }
 </style>
 </head>
 <body>
@@ -28,7 +151,7 @@
       <div class="mp-logo">م</div>
       <div>
         <div class="mp-title">البطاقة الشخصية للأستاذ</div>
-        <div class="mp-sub">عربية · فرنسية · الاثنتان</div>
+        <div class="mp-sub">عربية · فرنسية · ألوان قابلة للتغيير</div>
       </div>
     </div>
 
@@ -41,66 +164,94 @@
       </select>
     </div>
 
-    <div class="mp-section-title">🧍 القسم الشخصي</div>
-    <div class="mp-field"><label>الاسم الكامل</label><input type="text" data-profile="fullName"></div>
+    <div class="mp-section-title">🎨 ألوان البطاقة</div>
+    <div class="tc-presets" id="colorPresets"></div>
+    <div class="tc-color-grid">
+      <label class="tc-color-item">الأساسي (الكحلي)<input type="color" id="cNavy" value="#14284b"></label>
+      <label class="tc-color-item">الأخضر<input type="color" id="cGreen" value="#0e7a52"></label>
+      <label class="tc-color-item">الذهبي<input type="color" id="cGold" value="#c6a14b"></label>
+    </div>
+    <button type="button" class="tc-reset-colors" id="resetColors">↺ الألوان الافتراضية</button>
+
+    <div class="mp-section-title">🧍 المعلومات الشخصية</div>
     <div class="mp-row">
-      <div class="mp-field"><label>تاريخ الميلاد</label><input type="date" data-card="birthDate"></div>
-      <div class="mp-field"><label>مكان الميلاد</label><input type="text" data-card="birthPlace"></div>
+      <div class="mp-field"><label>الاسم الشخصي</label><input type="text" data-card="firstName"></div>
+      <div class="mp-field"><label>الاسم العائلي</label><input type="text" data-card="lastName"></div>
     </div>
     <div class="mp-row">
-      <div class="mp-field"><label>رقم البطاقة الوطنية</label><input type="text" data-card="cin"></div>
-      <div class="mp-field"><label>الحالة العائلية</label><input type="text" data-card="family"></div>
+      <div class="mp-field"><label>تاريخ الازدياد</label><input type="date" data-card="birthDate"></div>
+      <div class="mp-field"><label>مكان الازدياد</label><input type="text" data-card="birthPlace"></div>
     </div>
-    <div class="mp-field"><label>العنوان</label><input type="text" data-card="address"></div>
     <div class="mp-row">
-      <div class="mp-field"><label>الهاتف</label><input type="text" data-card="phone" dir="ltr"></div>
-      <div class="mp-field"><label>البريد الإلكتروني</label><input type="text" data-card="email" dir="ltr"></div>
+      <div class="mp-field"><label>رقم بطاقة التعريف</label><input type="text" data-card="cin"></div>
+      <div class="mp-field"><label>الحالة العائلية</label><input type="text" data-card="familyStatus" placeholder="متزوج(ة)"></div>
+    </div>
+    <div class="mp-row">
+      <div class="mp-field"><label>رقم الهاتف</label><input type="text" data-card="phone" dir="ltr"></div>
+      <div class="mp-field"><label>عدد الأبناء</label><input type="text" data-card="childrenCount" inputmode="numeric"></div>
     </div>
 
-    <div class="mp-section-title">🏛️ القسم الإداري</div>
+    <div class="mp-section-title">🏛️ المعلومات الإدارية</div>
     <div class="mp-row">
-      <div class="mp-field"><label>رقم التأجير (P.P.R)</label><input type="text" data-card="ppn" dir="ltr"></div>
-      <div class="mp-field"><label>الإطار</label><input type="text" data-card="cadre" value="أستاذ التعليم الابتدائي"></div>
+      <div class="mp-field"><label>رقم التأجير (PPR)</label><input type="text" data-card="ppn" dir="ltr"></div>
+      <div class="mp-field"><label>تاريخ التوظيف</label><input type="date" data-card="hireDate"></div>
     </div>
     <div class="mp-row">
       <div class="mp-field"><label>الدرجة</label><input type="text" data-card="grade"></div>
-      <div class="mp-field"><label>تاريخ التعيين</label><input type="date" data-card="hireDate"></div>
+      <div class="mp-field"><label>الرتبة</label><input type="text" data-card="rank"></div>
     </div>
-    <div class="mp-field"><label>آخر ترقية</label><input type="date" data-card="promotion"></div>
-    <div class="mp-field"><label>المؤسسة</label><input type="text" data-profile="establishment"></div>
+    <div class="mp-field"><label>الإطار</label><input type="text" data-card="cadre"></div>
     <div class="mp-row">
-      <div class="mp-field"><label>الأكاديمية</label><input type="text" data-profile="academy"></div>
+      <div class="mp-field"><label>تاريخ الترسيم</label><input type="date" data-card="titularisationDate"></div>
+      <div class="mp-field"><label>تاريخ الدرجة</label><input type="date" data-card="gradeDate"></div>
+    </div>
+    <div class="mp-field"><label>تاريخ الرتبة</label><input type="date" data-card="rankDate"></div>
+
+    <div class="mp-section-title">🎓 المعلومات المهنية</div>
+    <div class="mp-field"><label>المؤسسة التعليمية (الترويسة + المؤسسة الحالية)</label><input type="text" data-profile="establishment"></div>
+    <div class="mp-row">
+      <div class="mp-field"><label>الأكاديمية الجهوية</label><input type="text" data-profile="academy"></div>
       <div class="mp-field"><label>المديرية الإقليمية</label><input type="text" data-profile="direction"></div>
     </div>
-
-    <div class="mp-section-title">🎓 القسم المهني</div>
     <div class="mp-row">
-      <div class="mp-field"><label>المستوى</label><input type="text" data-profile="level"></div>
-      <div class="mp-field"><label>المادة</label><input type="text" data-profile="subject"></div>
+      <div class="mp-field"><label>تاريخ التوظيف بالأكاديمية</label><input type="date" data-card="academyHireDate"></div>
+      <div class="mp-field"><label>تاريخ الالتحاق بالمؤسسة</label><input type="date" data-card="joinDate"></div>
     </div>
-    <div class="mp-field"><label>الشهادات المحصّل عليها</label><textarea data-card="diplomas" placeholder="شهادة واحدة في كل سطر"></textarea></div>
+    <div class="mp-row">
+      <div class="mp-field"><label>تاريخ التعيين بالمديرية</label><input type="date" data-card="directionDate"></div>
+      <div class="mp-field"><label>تاريخ آخر تفتيش</label><input type="date" data-card="inspectionDate"></div>
+    </div>
+    <div class="mp-row">
+      <div class="mp-field"><label>نقطة آخر تفتيش</label><input type="text" data-card="inspectionScore"></div>
+      <div class="mp-field"><label>المستوى المسند</label><input type="text" data-profile="level"></div>
+    </div>
+    <div class="mp-row">
+      <div class="mp-field"><label>مركز التكوين</label><input type="text" data-card="trainingCenter"></div>
+      <div class="mp-field"><label>لغة التكوين</label><input type="text" data-card="trainingLanguage"></div>
+    </div>
+    <div class="mp-row">
+      <div class="mp-field"><label>مجموع عدد التلاميذ</label><input type="text" data-card="studentsCount" inputmode="numeric"></div>
+      <div class="mp-field"><label>تاريخ التخرج</label><input type="date" data-card="graduationDate"></div>
+    </div>
+    <div class="mp-row">
+      <div class="mp-field"><label>لغة التدريس</label><input type="text" data-card="teachingLanguage"></div>
+      <div class="mp-field"><label>الموسم الدراسي</label><input type="text" data-profile="schoolYear" dir="ltr"></div>
+    </div>
+
+    <div class="mp-section-title">📜 الشواهد الجامعية المحصّل عليها</div>
+    <div id="diplomaRows"></div>
+    <button type="button" class="tc-add-dip" id="addDiploma">＋ إضافة شهادة</button>
 
     <div class="mp-section-title">⚙️ خيارات</div>
-    <label class="mp-check"><input type="checkbox" id="showPhoto" checked> إظهار خانة الصورة</label>
-    <label class="mp-check"><input type="checkbox" id="showSign" checked> إظهار خانة التوقيع</label>
-    <div class="mp-field" style="margin-top:8px">
-      <label>القالب اللوني</label>
-      <select id="theme">
-        <option value="theme-blue">أزرق (أساسي)</option>
-        <option value="theme-green">أخضر</option>
-        <option value="theme-gold">ذهبي</option>
-        <option value="theme-slate">رمادي</option>
-        <option value="theme-mono">أبيض وأسود</option>
-      </select>
-    </div>
+    <label class="mp-check"><input type="checkbox" id="showSign" checked> إظهار خانات التوقيع</label>
 
     <div class="mp-toolbar">
       <button class="mp-btn mp-btn-primary mp-btn-block" onclick="MP.print()">🖨️ طباعة / حفظ PDF</button>
     </div>
-    <div class="mp-note">💡 بيانات القسم الشخصي هنا لا تظهر في الأدوات الأخرى. أما الاسم والمؤسسة والمستوى فهي مشتركة.</div>
+    <div class="mp-note">💡 البيانات المشتركة (الاسم والمؤسسة والأكاديمية والمستوى والموسم الدراسي) تُحفظ تلقائياً وتظهر في بقية الأدوات. أما بقية معلومات البطاقة فتُحفظ خاصة بهذه الأداة.</div>
   </aside>
 
-  <main class="mp-stage" id="stage"></main>
+  <main class="mp-stage" id="stage" data-mp-notranslate></main>
 </div>
 
 <div class="mp-toast"></div>
@@ -108,111 +259,507 @@
 <script src="shared/mp-toolkit.js"></script>
 <script>
 (function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var esc = MP.escapeHtml;
+
+  /* ===== الألوان الافتراضية والقوالب الجاهزة ===== */
+  var COLORS_DEFAULT = { navy: "#14284b", green: "#0e7a52", gold: "#c6a14b" };
+  var PRESETS = [
+    { id: "official", label: "رسمي", navy: "#14284b", green: "#0e7a52", gold: "#c6a14b" },
+    { id: "blue", label: "أزرق", navy: "#123b5d", green: "#0f766e", gold: "#d4a017" },
+    { id: "green", label: "أخضر", navy: "#14532d", green: "#15803d", gold: "#c08a1e" },
+    { id: "burgundy", label: "عنابي", navy: "#7f1d1d", green: "#9f1239", gold: "#d4a017" },
+    { id: "purple", label: "بنفسجي", navy: "#4c1d95", green: "#6d28d9", gold: "#c08a1e" },
+    { id: "slate", label: "رمادي", navy: "#1f2937", green: "#475569", gold: "#c08a1e" },
+    { id: "mono", label: "أبيض وأسود", navy: "#111827", green: "#374151", gold: "#9ca3af" }
+  ];
+
+  function isHex(c) { return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c); }
+  function normColor(c, fb) { return isHex(c) ? c.toLowerCase() : fb; }
+  function hexToRgb(hex) {
+    var h = hex.replace("#", "");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgba(hex, a) {
+    var c = hexToRgb(hex);
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+  }
+
+  /* ===== ربط الملف المشترك (المؤسسة، الأكاديمية، المديرية، المستوى، الموسم) ===== */
   MP.bindProfile(document);
+  var profile = MP.getProfile();
 
-  // الحقول الخاصة بالبطاقة (تُحفظ في حالة منفصلة)
-  var cardFields = ["birthDate","birthPlace","cin","family","address","phone","email","ppn","cadre","grade","hireDate","promotion","diplomas"];
-  var card = MP.getState("teacher-card", { cadre: "أستاذ التعليم الابتدائي" });
+  /* ===== حالة البطاقة الخاصة + ترحيل الحقول القديمة ===== */
+  var card = MP.getState("teacher-card", {});
+  /* الإطار يملؤه الأستاذ(ة) بنفسه: لا نضع قيمة افتراضية ولا نُبقي القيمة الافتراضية القديمة */
+  if (card.cadre === "أستاذ التعليم الابتدائي") card.cadre = "";
+  if (card.family !== undefined && card.familyStatus === undefined) card.familyStatus = card.family;
+  if (card.promotion !== undefined && card.rankDate === undefined) card.rankDate = card.promotion;
+  if (typeof card.diplomas === "string") {
+    card.diplomas = card.diplomas.split(/\r?\n/).map(function (line) {
+      var s = line.trim();
+      if (!s) return null;
+      var parts = s.split(/\s*[|؛;]\s*/);
+      return { name: parts[0] || "", specialty: parts[1] || "", school: parts[2] || "", date: parts[3] || "" };
+    }).filter(Boolean);
+  }
+  if (!Array.isArray(card.diplomas)) card.diplomas = [];
+  /* إن كان الاسم الكامل محفوظاً سابقاً في الملف المشترك نقسمه إلى اسم شخصي وعائلي */
+  if (!card.firstName && !card.lastName && profile.fullName) {
+    var nameParts = String(profile.fullName).trim().split(/\s+/);
+    card.lastName = nameParts.length > 1 ? nameParts.pop() : "";
+    card.firstName = nameParts.join(" ");
+  }
 
-  document.querySelectorAll("[data-card]").forEach(function (el) {
+  /* ===== خيارات البطاقة ===== */
+  var opts = MP.getState("teacher-card-opts", {});
+  if (opts.lang !== "ar" && opts.lang !== "fr" && opts.lang !== "both") opts.lang = "ar";
+  if (typeof opts.showSign !== "boolean") opts.showSign = true;
+  var colors = {
+    navy: normColor(opts.colors && opts.colors.navy, COLORS_DEFAULT.navy),
+    green: normColor(opts.colors && opts.colors.green, COLORS_DEFAULT.green),
+    gold: normColor(opts.colors && opts.colors.gold, COLORS_DEFAULT.gold)
+  };
+  function saveOpts() {
+    opts.colors = { navy: colors.navy, green: colors.green, gold: colors.gold };
+    MP.setState("teacher-card-opts", opts);
+  }
+
+  /* ===== حقول البطاقة ===== */
+  function syncProfileName() {
+    var full = [card.firstName, card.lastName].map(function (s) { return (s || "").trim(); }).filter(Boolean).join(" ");
+    MP.setProfile({ fullName: full });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-card]"), function (el) {
     var k = el.getAttribute("data-card");
-    if (card[k] !== undefined) el.value = card[k];
-    el.addEventListener("input", function () { card[k] = el.value; MP.setState("teacher-card", card); render(); });
+    if (card[k] !== undefined && card[k] !== null) el.value = card[k];
+    el.addEventListener("input", function () {
+      card[k] = el.value;
+      MP.setState("teacher-card", card);
+      if (k === "firstName" || k === "lastName") syncProfileName();
+      renderCard();
+    });
   });
 
-  var opts = MP.getState("teacher-card-opts", { lang: "ar", showPhoto: true, showSign: true, theme: "theme-blue" });
-  ["showPhoto","showSign"].forEach(function (id) {
-    var el = document.getElementById(id);
-    el.checked = !!opts[id];
-    el.addEventListener("change", function () { opts[id] = el.checked; MP.setState("teacher-card-opts", opts); render(); });
+  MP.onProfileChange = function () { renderCard(); };
+
+  var langEl = document.getElementById("lang");
+  langEl.value = opts.lang;
+  langEl.addEventListener("change", function () {
+    opts.lang = langEl.value;
+    saveOpts();
+    renderCard();
   });
-  var langEl = document.getElementById("lang"), th = document.getElementById("theme");
-  langEl.value = opts.lang; th.value = opts.theme;
-  langEl.addEventListener("change", function () { opts.lang = langEl.value; MP.setState("teacher-card-opts", opts); render(); });
-  th.addEventListener("change", function () { opts.theme = th.value; MP.setState("teacher-card-opts", opts); render(); });
 
-  MP.onProfileChange = function(){ render(); };
+  var signEl = document.getElementById("showSign");
+  signEl.checked = !!opts.showSign;
+  signEl.addEventListener("change", function () {
+    opts.showSign = signEl.checked;
+    saveOpts();
+    renderCard();
+  });
 
-  var L = {
+  /* ===== ألوان البطاقة ===== */
+  var presetsBox = document.getElementById("colorPresets");
+  function renderPresets() {
+    presetsBox.innerHTML = PRESETS.map(function (p) {
+      var active = p.navy === colors.navy && p.green === colors.green && p.gold === colors.gold;
+      return '<button type="button" class="tc-preset' + (active ? " active" : "") + '" data-preset="' + p.id + '" title="' + p.label + '">' +
+        '<span class="tc-dots"><i style="background:' + p.navy + '"></i><i style="background:' + p.green + '"></i><i style="background:' + p.gold + '"></i></span>' +
+        '<span>' + p.label + '</span></button>';
+    }).join("");
+  }
+  presetsBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-preset]");
+    if (!b) return;
+    var id = b.getAttribute("data-preset");
+    var p = PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    colors = { navy: p.navy, green: p.green, gold: p.gold };
+    saveOpts();
+    syncColorInputs();
+    renderPresets();
+    renderCard();
+  });
+
+  var colorInputs = {
+    navy: document.getElementById("cNavy"),
+    green: document.getElementById("cGreen"),
+    gold: document.getElementById("cGold")
+  };
+  function syncColorInputs() {
+    colorInputs.navy.value = colors.navy;
+    colorInputs.green.value = colors.green;
+    colorInputs.gold.value = colors.gold;
+  }
+  Object.keys(colorInputs).forEach(function (k) {
+    colorInputs[k].addEventListener("input", function () {
+      colors[k] = normColor(colorInputs[k].value, COLORS_DEFAULT[k]);
+      saveOpts();
+      renderPresets();
+      renderCard();
+    });
+  });
+  document.getElementById("resetColors").addEventListener("click", function () {
+    colors = { navy: COLORS_DEFAULT.navy, green: COLORS_DEFAULT.green, gold: COLORS_DEFAULT.gold };
+    saveOpts();
+    syncColorInputs();
+    renderPresets();
+    renderCard();
+  });
+
+  /* ===== محرر الشهادات الجامعية ===== */
+  var dipBox = document.getElementById("diplomaRows");
+  function renderDiplomaEditor() {
+    var list = Array.isArray(card.diplomas) ? card.diplomas : [];
+    if (!list.length) {
+      dipBox.innerHTML = '<div class="tc-dip-empty">لا توجد شهادات مضافة — سيُطبع جدول فارغ بخمسة أسطر.</div>';
+      return;
+    }
+    dipBox.innerHTML = list.map(function (d, i) {
+      d = d || {};
+      return '<div class="tc-dip-row" data-dip-row="' + i + '">' +
+        '<div class="tc-dip-head"><span>الشهادة ' + (i + 1) + '</span>' +
+          '<button type="button" class="tc-dip-remove" data-dip-remove="' + i + '">✕ حذف</button></div>' +
+        '<div class="mp-row">' +
+          '<div class="mp-field"><label>اسم الشهادة</label><input type="text" data-dip="' + i + '" data-dip-field="name" value="' + esc(d.name || "") + '"></div>' +
+          '<div class="mp-field"><label>التخصص</label><input type="text" data-dip="' + i + '" data-dip-field="specialty" value="' + esc(d.specialty || "") + '"></div>' +
+        '</div>' +
+        '<div class="mp-row">' +
+          '<div class="mp-field"><label>المؤسسة</label><input type="text" data-dip="' + i + '" data-dip-field="school" value="' + esc(d.school || "") + '"></div>' +
+          '<div class="mp-field"><label>تاريخ الحصول عليها</label><input type="date" data-dip="' + i + '" data-dip-field="date" value="' + esc(d.date || "") + '"></div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+  dipBox.addEventListener("input", function (e) {
+    var el = e.target.closest ? e.target.closest("[data-dip]") : null;
+    if (!el) return;
+    var i = parseInt(el.getAttribute("data-dip"), 10);
+    var f = el.getAttribute("data-dip-field");
+    if (!card.diplomas[i]) card.diplomas[i] = {};
+    card.diplomas[i][f] = el.value;
+    MP.setState("teacher-card", card);
+    renderCard();
+  });
+  dipBox.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-dip-remove]") : null;
+    if (!btn) return;
+    var i = parseInt(btn.getAttribute("data-dip-remove"), 10);
+    card.diplomas.splice(i, 1);
+    MP.setState("teacher-card", card);
+    renderDiplomaEditor();
+    renderCard();
+  });
+  document.getElementById("addDiploma").addEventListener("click", function () {
+    card.diplomas.push({ name: "", specialty: "", school: "", date: "" });
+    MP.setState("teacher-card", card);
+    renderDiplomaEditor();
+    var rows = dipBox.querySelectorAll("[data-dip-row]");
+    var last = rows[rows.length - 1];
+    if (last) {
+      var firstInput = last.querySelector("input");
+      if (firstInput) firstInput.focus();
+    }
+    renderCard();
+  });
+
+  /* ===== نصوص البطاقة بالعربية والفرنسية ===== */
+  var T = {
     ar: {
-      kingdom: "المملكة المغربية", ministry: "وزارة التربية الوطنية والتعليم الأولي والرياضة",
-      academy: "الأكاديمية الجهوية للتربية والتكوين", direction: "المديرية الإقليمية",
-      title: "البطاقة الشخصية للأستاذ(ة)", photo: "الصورة",
-      g1: "المعلومات الشخصية", g2: "المعلومات الإدارية", g3: "المعلومات المهنية والشهادات",
-      fullName: "الاسم الكامل", birthDate: "تاريخ الميلاد", birthPlace: "مكان الميلاد",
-      cin: "رقم البطاقة الوطنية", family: "الحالة العائلية", address: "العنوان",
-      phone: "الهاتف", email: "البريد الإلكتروني", ppn: "رقم التأجير (P.P.R)",
-      cadre: "الإطار", grade: "الدرجة", hireDate: "تاريخ التعيين", promotion: "آخر ترقية",
-      establishment: "المؤسسة", level: "المستوى", subject: "المادة", diplomas: "الشهادات المحصّل عليها",
-      sig1: "توقيع المعني بالأمر", sig2: "طابع وتوقيع المدير(ة)"
+      academy: "الأكاديمية الجهوية :",
+      direction: "المديرية الإقليمية :",
+      establishment: "المؤسسة التعليمية :",
+      teacher: "اسم الأستاذ(ة) :",
+      ppr: "رقم التأجير :",
+      year: "الموسم الدراسي :",
+      kingdom: "المملكة المغربية",
+      ministry: "وزارة التربية الوطنية والتعليم الأولي والتكوين",
+      title: "البطاقة الشخصية للأستاذ(ة)",
+      sec1: "المعلومات الشخصية",
+      f_firstName: "الاسم الشخصي :",
+      f_birthDate: "تاريخ الازدياد :",
+      f_cin: "رقم بطاقة التعريف :",
+      f_phone: "رقم الهاتف :",
+      f_lastName: "الاسم العائلي :",
+      f_birthPlace: "مكان الازدياد :",
+      f_familyStatus: "الحالة العائلية :",
+      f_childrenCount: "عدد الأبناء :",
+      sec2: "المعلومات الإدارية",
+      f_ppn: "رقم التأجير :",
+      f_hireDate: "تاريخ التوظيف :",
+      f_grade: "الدرجة :",
+      f_rank: "الرتبة :",
+      f_cadre: "الإطار :",
+      f_titularisationDate: "تاريخ الترسيم :",
+      f_gradeDate: "تاريخ الدرجة :",
+      f_rankDate: "تاريخ الرتبة :",
+      sec3: "المعلومات المهنية",
+      f_currentEstablishment: "المؤسسة الحالية :",
+      f_academyHireDate: "تاريخ التوظيف بالأكاديمية :",
+      f_inspectionScore: "نقطة آخر تفتيش :",
+      f_level: "المستوى المسند :",
+      f_trainingCenter: "مركز التكوين :",
+      f_trainingLanguage: "لغة التكوين :",
+      f_joinDate: "تاريخ الالتحاق بالمؤسسة :",
+      f_directionDate: "تاريخ التعيين بالمديرية :",
+      f_inspectionDate: "تاريخها :",
+      f_studentsCount: "مجموع عدد التلاميذ :",
+      f_graduationDate: "تاريخ التخرج :",
+      f_teachingLanguage: "لغة التدريس :",
+      sec4: "الشواهد الجامعية المحصل عليها",
+      th_name: "اسم الشهادة",
+      th_specialty: "التخصص",
+      th_school: "المؤسسة",
+      th_date: "تاريخ الحصول عليها",
+      sig1: "توقيع الأستاذ(ة)",
+      sig2: "توقيع المدير",
+      sig3: "توقيع المفتش"
     },
     fr: {
-      kingdom: "ROYAUME DU MAROC", ministry: "Ministère de l'Éducation Nationale, du Préscolaire et des Sports",
-      academy: "Académie Régionale d'Éducation et de Formation", direction: "Direction Provinciale",
-      title: "Fiche personnelle de l'enseignant(e)", photo: "Photo",
-      g1: "Informations personnelles", g2: "Informations administratives", g3: "Informations professionnelles et diplômes",
-      fullName: "Nom et prénom", birthDate: "Date de naissance", birthPlace: "Lieu de naissance",
-      cin: "C.I.N", family: "Situation familiale", address: "Adresse",
-      phone: "Téléphone", email: "E-mail", ppn: "N° P.P.R",
-      cadre: "Cadre", grade: "Échelle", hireDate: "Date de nomination", promotion: "Dernière promotion",
-      establishment: "Établissement", level: "Niveau", subject: "Matière", diplomas: "Diplômes obtenus",
-      sig1: "Signature de l'intéressé(e)", sig2: "Cachet et signature du Directeur"
+      academy: "Académie régionale :",
+      direction: "Direction provinciale :",
+      establishment: "Établissement scolaire :",
+      teacher: "Nom de l'enseignant(e) :",
+      ppr: "N° de matricule (PPR) :",
+      year: "Année scolaire :",
+      kingdom: "Royaume du Maroc",
+      ministry: "Ministère de l'Éducation nationale, du Préscolaire, de la Formation professionnelle et de la Qualification",
+      title: "Fiche personnelle de l'enseignant(e)",
+      sec1: "Informations personnelles",
+      f_firstName: "Prénom :",
+      f_birthDate: "Date de naissance :",
+      f_cin: "N° de la carte d'identité (CIN) :",
+      f_phone: "N° de téléphone :",
+      f_lastName: "Nom de famille :",
+      f_birthPlace: "Lieu de naissance :",
+      f_familyStatus: "Situation familiale :",
+      f_childrenCount: "Nombre d'enfants :",
+      sec2: "Informations administratives",
+      f_ppn: "N° de matricule (PPR) :",
+      f_hireDate: "Date de recrutement :",
+      f_grade: "Grade :",
+      f_rank: "Échelon :",
+      f_cadre: "Cadre :",
+      f_titularisationDate: "Date de titularisation :",
+      f_gradeDate: "Date du grade :",
+      f_rankDate: "Date de l'échelon :",
+      sec3: "Informations professionnelles",
+      f_currentEstablishment: "Établissement actuel :",
+      f_academyHireDate: "Date de recrutement à l'académie :",
+      f_inspectionScore: "Note de la dernière inspection :",
+      f_level: "Niveau enseigné :",
+      f_trainingCenter: "Centre de formation :",
+      f_trainingLanguage: "Langue de formation :",
+      f_joinDate: "Date d'affectation à l'établissement :",
+      f_directionDate: "Date d'affectation à la direction :",
+      f_inspectionDate: "Date :",
+      f_studentsCount: "Nombre total d'élèves :",
+      f_graduationDate: "Date d'obtention du diplôme :",
+      f_teachingLanguage: "Langue d'enseignement :",
+      sec4: "Diplômes universitaires obtenus",
+      th_name: "Nom du diplôme",
+      th_specialty: "Spécialité",
+      th_school: "Établissement",
+      th_date: "Date d'obtention",
+      sig1: "Signature de l'enseignant(e)",
+      sig2: "Signature du directeur",
+      sig3: "Signature de l'inspecteur"
     }
   };
 
-  function esc(s){ return MP.escapeHtml(s); }
-  function row(label, value) {
-    return '<tr><td class="lbl">' + label + '</td><td class="val">' + (value || "&nbsp;") + '</td></tr>';
+  var FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+  function fmtDate(v, langKey) {
+    if (!v) return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return v;
+    var d = parseInt(m[3], 10), mo = parseInt(m[2], 10), y = m[1];
+    if (mo < 1 || mo > 12) return v;
+    if (langKey === "fr") return d + " " + FR_MONTHS[mo - 1] + " " + y;
+    return d + " " + MP.MONTHS[mo - 1] + " " + y;
   }
 
+  function c(k) { return card[k] === undefined || card[k] === null ? "" : String(card[k]); }
+
+  function sheetStyle() {
+    var n = colors.navy, g = colors.green, a = colors.gold;
+    return "--tc-navy:" + n + ";--tc-green:" + g + ";--tc-gold:" + a +
+      ";--tc-border:" + rgba(n, ".16") +
+      ";--tc-navy-soft:" + rgba(n, ".05") + ";";
+  }
+
+  function emblemSvg() {
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<circle cx="32" cy="32" r="25.5" fill="none" stroke="' + colors.gold + '" stroke-width="2.4"/>' +
+      '<circle cx="32" cy="32" r="21.5" fill="none" stroke="' + colors.gold + '" stroke-width="0.9" opacity=".55"/>' +
+      '<polygon points="32,14 36.06,26.42 49.12,26.44 38.56,34.13 42.58,46.56 32,38.9 21.42,46.56 25.44,34.13 14.88,26.44 27.94,26.42" ' +
+        'fill="none" stroke="' + colors.green + '" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<circle cx="32" cy="32" r="3.1" fill="' + colors.green + '"/>' +
+    '</svg>';
+  }
+
+  function hline(label, value, cls) {
+    return '<div class="tc-hline"><span class="lbl">' + label + '</span>' +
+      '<span class="val' + (cls ? " " + cls : "") + '">' + (value ? esc(value) : "") + '</span></div>';
+  }
+  function fld(label, value) {
+    return '<div class="tc-fld"><span class="fl">' + label + '</span>' +
+      '<span class="fv">' + (value ? esc(value) : "") + '</span></div>';
+  }
+
+  /* ===== بناء صفحة البطاقة بلغة محددة ===== */
   function buildCard(langKey) {
+    var t = T[langKey] || T.ar;
+    var isFr = langKey === "fr";
+    var dir = isFr ? "ltr" : "rtl";
     var p = MP.getProfile();
-    var t = L[langKey];
-    var dir = langKey === "fr" ? "ltr" : "rtl";
-    var dv = card.birthDate ? MP.formatDate(card.birthDate) : "";
-    var hv = card.hireDate ? MP.formatDate(card.hireDate) : "";
-    var pv = card.promotion ? MP.formatDate(card.promotion) : "";
-    var dipl = card.diplomas ? MP.nl2br(card.diplomas) : "";
 
-    var head =
-      '<div class="tc-head">' +
-        '<div class="kingdom">' + t.kingdom + '<br>' + t.ministry +
-          (p.academy ? '<br>' + t.academy + ' — ' + esc(p.academy) : "") +
-          (p.direction ? '<br>' + t.direction + ' — ' + esc(p.direction) : "") +
+    var firstName = (card.firstName || "").trim();
+    var lastName = (card.lastName || "").trim();
+    var fullName = [firstName, lastName].filter(Boolean).join(" ").trim() || (p.fullName || "").trim();
+    var year = String(p.schoolYear || MP.YEAR || "").replace(/\s*\/\s*/g, " / ");
+    function d(k) { return fmtDate(c(k), langKey); }
+
+    var header =
+      '<div class="tc-topbar" aria-hidden="true"><i class="b-navy"></i><i class="b-gold"></i><i class="b-green"></i></div>' +
+      '<header class="tc-header">' +
+        '<div class="tc-side">' +
+          hline(t.academy, p.academy) +
+          hline(t.direction, p.direction) +
+          hline(t.establishment, p.establishment) +
         '</div>' +
-        (opts.showPhoto ? '<div class="tc-photo">' + t.photo + '</div>' : "") +
-      '</div>';
+        '<div class="tc-center">' +
+          '<div class="tc-emblem">' + emblemSvg() + '</div>' +
+          '<div class="tc-kingdom">' + t.kingdom + '</div>' +
+          '<div class="tc-ministry">' + t.ministry + '</div>' +
+        '</div>' +
+        '<div class="tc-side">' +
+          hline(t.teacher, fullName) +
+          hline(t.ppr, c("ppn")) +
+          hline(t.year, year, "year") +
+        '</div>' +
+      '</header>' +
+      '<div class="tc-title-wrap"><div class="tc-title">' + t.title + '</div></div>';
 
-    var g1 = '<div class="tc-group">' + t.g1 + '</div><table class="mp-table">' +
-      row(t.fullName, esc(p.fullName)) + row(t.birthDate, dv) + row(t.birthPlace, esc(card.birthPlace)) +
-      row(t.cin, esc(card.cin)) + row(t.family, esc(card.family)) + row(t.address, esc(card.address)) +
-      row(t.phone, esc(card.phone)) + row(t.email, esc(card.email)) + '</table>';
+    var sec1 =
+      '<section class="tc-sec">' +
+        '<div class="tc-sec-head"><span class="tc-badge">01</span><h2>' + t.sec1 + '</h2><span class="rule"></span></div>' +
+        '<div class="tc-fields">' +
+          '<div class="tc-col">' +
+            fld(t.f_firstName, firstName) +
+            fld(t.f_birthDate, d("birthDate")) +
+            fld(t.f_cin, c("cin")) +
+            fld(t.f_phone, c("phone")) +
+          '</div>' +
+          '<div class="tc-col">' +
+            fld(t.f_lastName, lastName) +
+            fld(t.f_birthPlace, c("birthPlace")) +
+            fld(t.f_familyStatus, c("familyStatus")) +
+            fld(t.f_childrenCount, c("childrenCount")) +
+          '</div>' +
+        '</div>' +
+      '</section>';
 
-    var g2 = '<div class="tc-group">' + t.g2 + '</div><table class="mp-table">' +
-      row(t.ppn, esc(card.ppn)) + row(t.cadre, esc(card.cadre)) + row(t.grade, esc(card.grade)) +
-      row(t.hireDate, hv) + row(t.promotion, pv) + row(t.establishment, esc(p.establishment)) + '</table>';
+    var sec2 =
+      '<section class="tc-sec">' +
+        '<div class="tc-sec-head"><span class="tc-badge">02</span><h2>' + t.sec2 + '</h2><span class="rule"></span></div>' +
+        '<div class="tc-fields">' +
+          '<div class="tc-col">' +
+            fld(t.f_ppn, c("ppn")) +
+            fld(t.f_hireDate, d("hireDate")) +
+            fld(t.f_grade, c("grade")) +
+            fld(t.f_rank, c("rank")) +
+          '</div>' +
+          '<div class="tc-col">' +
+            fld(t.f_cadre, c("cadre")) +
+            fld(t.f_titularisationDate, d("titularisationDate")) +
+            fld(t.f_gradeDate, d("gradeDate")) +
+            fld(t.f_rankDate, d("rankDate")) +
+          '</div>' +
+        '</div>' +
+      '</section>';
 
-    var g3 = '<div class="tc-group">' + t.g3 + '</div><table class="mp-table">' +
-      row(t.level, esc(p.level)) + row(t.subject, esc(p.subject)) + row(t.diplomas, dipl) + '</table>';
+    var sec3 =
+      '<section class="tc-sec">' +
+        '<div class="tc-sec-head"><span class="tc-badge">03</span><h2>' + t.sec3 + '</h2><span class="rule"></span></div>' +
+        '<div class="tc-fields">' +
+          '<div class="tc-col">' +
+            fld(t.f_currentEstablishment, p.establishment) +
+            fld(t.f_academyHireDate, d("academyHireDate")) +
+            fld(t.f_inspectionScore, c("inspectionScore")) +
+            fld(t.f_level, p.level) +
+            fld(t.f_trainingCenter, c("trainingCenter")) +
+            fld(t.f_trainingLanguage, c("trainingLanguage")) +
+          '</div>' +
+          '<div class="tc-col">' +
+            fld(t.f_joinDate, d("joinDate")) +
+            fld(t.f_directionDate, d("directionDate")) +
+            fld(t.f_inspectionDate, d("inspectionDate")) +
+            fld(t.f_studentsCount, c("studentsCount")) +
+            fld(t.f_graduationDate, d("graduationDate")) +
+            fld(t.f_teachingLanguage, c("teachingLanguage")) +
+          '</div>' +
+        '</div>' +
+      '</section>';
 
-    var foot = opts.showSign
-      ? '<div class="tc-foot"><div class="sig">' + t.sig1 + '</div><div class="sig">' + t.sig2 + '</div></div>'
+    var list = Array.isArray(card.diplomas) ? card.diplomas : [];
+    var rowCount = Math.max(5, list.length);
+    var rowsHtml = "";
+    for (var i = 0; i < rowCount; i++) {
+      var item = list[i] || {};
+      rowsHtml += '<tr>' +
+        '<td>' + esc(item.name || "") + '</td>' +
+        '<td>' + esc(item.specialty || "") + '</td>' +
+        '<td>' + esc(item.school || "") + '</td>' +
+        '<td>' + esc(fmtDate(item.date || "", langKey)) + '</td>' +
+      '</tr>';
+    }
+    var sec4 =
+      '<section class="tc-sec tc-sec-table">' +
+        '<div class="tc-sec-head"><span class="tc-badge">04</span><h2>' + t.sec4 + '</h2><span class="rule"></span></div>' +
+        '<table class="tc-table">' +
+          '<colgroup><col style="width:27%"><col style="width:21%"><col style="width:26%"><col style="width:26%"></colgroup>' +
+          '<thead><tr><th>' + t.th_name + '</th><th>' + t.th_specialty + '</th><th>' + t.th_school + '</th><th>' + t.th_date + '</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</section>';
+
+    var signs = opts.showSign
+      ? '<footer class="tc-signs">' +
+          '<div class="tc-sign"><div class="box"></div><div class="cap">' + t.sig1 + '</div></div>' +
+          '<div class="tc-sign"><div class="box"></div><div class="cap">' + t.sig2 + '</div></div>' +
+          '<div class="tc-sign"><div class="box"></div><div class="cap">' + t.sig3 + '</div></div>' +
+        '</footer>'
       : "";
 
-    return '<div class="a4 ' + opts.theme + '" dir="' + dir + '"><div class="tc-page">' +
-      head + '<div class="tc-title">' + t.title + '</div>' + g1 + g2 + g3 + foot +
-      '<div class="tc-stamp">Modaris Pro — modarispro.com</div>' +
-      '</div></div>';
+    return '<div class="a4 tc-a4" dir="' + dir + '" lang="' + (isFr ? "fr" : "ar") + '" data-mp-notranslate>' +
+      '<div class="tc-sheet" style="' + sheetStyle() + '">' +
+        header + sec1 + sec2 + sec3 + sec4 + signs +
+      '</div>' +
+    '</div>';
   }
 
-  function render() {
-    var html = "";
+  function renderCard() {
+    var html;
     if (opts.lang === "both") html = buildCard("ar") + buildCard("fr");
-    else html = buildCard(opts.lang);
-    document.getElementById("stage").innerHTML = html;
+    else html = buildCard(opts.lang === "fr" ? "fr" : "ar");
+    stage.innerHTML = html;
+    if (typeof requestAnimationFrame === "function" && MP.fit) {
+      requestAnimationFrame(function () { MP.fit(); });
+    }
   }
 
-  render();
+  /* ===== الإقلاع ===== */
+  MP.setState("teacher-card", card);
+  syncColorInputs();
+  renderPresets();
+  renderDiplomaEditor();
+  renderCard();
 })();
 </script>
 </body>
