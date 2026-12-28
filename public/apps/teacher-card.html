@@ -16,9 +16,6 @@
     --tc-green: #0e7a52;
     --tc-gold: #c6a14b;
     --tc-border: rgba(20, 40, 75, .16);
-    --tc-dot: rgba(198, 161, 75, .95);
-    --tc-gold-soft: rgba(198, 161, 75, .35);
-    --tc-green-soft: rgba(14, 122, 82, .10);
     --tc-navy-soft: rgba(20, 40, 75, .05);
     font-family: var(--font-doc);
     color: var(--tc-navy);
@@ -39,8 +36,8 @@
   .tc-side { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; min-width: 0; }
   .tc-hline { display: flex; align-items: flex-start; gap: 3px; font-size: 12px; line-height: 1.35; min-width: 0; }
   .tc-hline .lbl { font-weight: 800; white-space: nowrap; color: var(--tc-navy); }
-  .tc-hline .val { display: block; flex: 1; min-width: 12px; min-height: 15px; border-bottom: 1.3px dotted var(--tc-dot); padding: 1px 3px 1px; font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere; }
-  .tc-hline .val.year { border-bottom: 0; color: var(--tc-green); font-weight: 800; font-size: 12px; white-space: nowrap; padding: 0 2px; }
+  .tc-hline .val { display: block; flex: 1; min-width: 12px; min-height: 15px; padding: 1px 3px; font-size: 11.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .tc-hline .val.year { color: var(--tc-green); font-weight: 800; font-size: 12px; white-space: nowrap; padding: 0 2px; }
   .tc-center { text-align: center; min-width: 0; }
   .tc-emblem svg { display: block; width: 36px; height: 36px; margin: 0 auto 1px; }
   .tc-kingdom { font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--tc-navy); }
@@ -78,7 +75,7 @@
   .tc-fld .fl { font-weight: 800; white-space: nowrap; color: var(--tc-navy); }
   .tc-fld .fv {
     display: block; flex: 1; min-width: 10px; min-height: 15px;
-    border-bottom: 1.3px dotted var(--tc-dot); padding: 1px 3px 1px;
+    padding: 1px 3px;
     font-size: 11.5px; font-weight: 500; color: var(--tc-navy); overflow-wrap: anywhere;
   }
 
@@ -296,7 +293,8 @@
 
   /* ===== حالة البطاقة الخاصة + ترحيل الحقول القديمة ===== */
   var card = MP.getState("teacher-card", {});
-  if (!card.cadre) card.cadre = "أستاذ التعليم الابتدائي";
+  /* الإطار يملؤه الأستاذ(ة) بنفسه: لا نضع قيمة افتراضية ولا نُبقي القيمة الافتراضية القديمة */
+  if (card.cadre === "أستاذ التعليم الابتدائي") card.cadre = "";
   if (card.family !== undefined && card.familyStatus === undefined) card.familyStatus = card.family;
   if (card.promotion !== undefined && card.rankDate === undefined) card.rankDate = card.promotion;
   if (typeof card.diplomas === "string") {
@@ -591,8 +589,7 @@
   function sheetStyle() {
     var n = colors.navy, g = colors.green, a = colors.gold;
     return "--tc-navy:" + n + ";--tc-green:" + g + ";--tc-gold:" + a +
-      ";--tc-border:" + rgba(n, ".16") + ";--tc-dot:" + rgba(a, ".95") +
-      ";--tc-gold-soft:" + rgba(a, ".35") + ";--tc-green-soft:" + rgba(g, ".10") +
+      ";--tc-border:" + rgba(n, ".16") +
       ";--tc-navy-soft:" + rgba(n, ".05") + ";";
   }
 
